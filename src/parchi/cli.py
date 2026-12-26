@@ -69,6 +69,11 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--reload", action="store_true")
 
+    worker = sub.add_parser("worker", help="Run PostgreSQL durable outbox/expiry worker")
+    worker.add_argument("--once", action="store_true", help="Run a single tick and exit")
+    worker.add_argument("--poll-seconds", type=float, default=5.0)
+    worker.add_argument("--organization-id", help="Limit worker to one organization UUID")
+
     return parser
 
 
@@ -186,6 +191,45 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_worker(args: argparse.Namespace) -> int:
+    from sqlalchemy import select
+
+    from parchi.config import get_settings
+    from parchi.db.base import admin_session, create_db_engine
+    from parchi.db.models import Organization
+    from parchi.services.outbox import default_sender
+    from parchi.services.worker import run_worker_loop
+
+    settings = get_settings()
+    if args.organization_id:
+        org_ids = [uuid.UUID(args.organization_id)]
+    else:
+        admin_engine = create_db_engine(settings.admin_database_url)
+        try:
+            with admin_session(admin_engine) as session:
+                org_ids = list(session.execute(select(Organization.id)).scalars().all())
+        finally:
+            admin_engine.dispose()
+
+    app_engine = create_db_engine(settings.database_url)
+    try:
+        stats = run_worker_loop(
+            app_engine,
+            organization_ids=org_ids,
+            sender=default_sender(settings),
+            settings=settings,
+            poll_seconds=args.poll_seconds,
+            once=bool(args.once),
+        )
+        sys.stdout.write(
+            f"parchi worker: sent={stats.outbox_sent} retried={stats.outbox_retried} "
+            f"dead_lettered={stats.outbox_dead_lettered} expired_pos={stats.expired_pos}\n"
+        )
+    finally:
+        app_engine.dispose()
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -209,6 +253,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_replay(args)
     if args.command == "serve":
         return _cmd_serve(args)
+    if args.command == "worker":
+        return _cmd_worker(args)
     parser.print_help()
     return 0
 
