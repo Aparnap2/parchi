@@ -69,12 +69,31 @@ PO_TRANSITIONS: dict[str, frozenset[str]] = {
         }
     ),
     PO_RENDERED_FOR_COPY: frozenset(
-        {PO_MARKED_SHARED_EXTERNALLY, PO_PARTIALLY_RECEIVED, PO_RECEIVED}
+        {
+            PO_MARKED_SHARED_EXTERNALLY,
+            PO_PARTIALLY_RECEIVED,
+            PO_RECEIVED,
+            PO_PENDING_OWNER_APPROVAL,  # material revision voids prior approval
+            PO_CANCELLED,
+        }
     ),
     PO_MARKED_SHARED_EXTERNALLY: frozenset(
-        {PO_VENDOR_ACKNOWLEDGED, PO_PARTIALLY_RECEIVED, PO_RECEIVED}
+        {
+            PO_VENDOR_ACKNOWLEDGED,
+            PO_PARTIALLY_RECEIVED,
+            PO_RECEIVED,
+            PO_PENDING_OWNER_APPROVAL,  # material revision voids prior approval
+            PO_CANCELLED,
+        }
     ),
-    PO_VENDOR_ACKNOWLEDGED: frozenset({PO_PARTIALLY_RECEIVED, PO_RECEIVED}),
+    PO_VENDOR_ACKNOWLEDGED: frozenset(
+        {
+            PO_PARTIALLY_RECEIVED,
+            PO_RECEIVED,
+            PO_PENDING_OWNER_APPROVAL,  # material revision voids prior approval
+            PO_CANCELLED,
+        }
+    ),
     PO_PARTIALLY_RECEIVED: frozenset({PO_PARTIALLY_RECEIVED, PO_RECEIVED}),
     PO_RECEIVED: frozenset({PO_RECONCILIATION_PENDING}),
     PO_RECONCILIATION_PENDING: frozenset({PO_RECONCILED}),

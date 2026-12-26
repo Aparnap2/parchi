@@ -223,6 +223,8 @@ def get_vendor_offers(
         covers_all = covered_items == len(request.items)
         for warning in card_warnings:
             warnings.append(warning)
+        for warning in basket.warnings:
+            warnings.append(warning)
         offers.append(
             VendorOffer(
                 vendor_id=card.vendor_id,
