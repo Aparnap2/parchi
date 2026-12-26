@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "urlPath": "/v1/document-intelligence/extract",
+    "urlPath": "/doc-ai/v1/job/extract",
     "headers": {
       "x-mock-scenario": {"equalTo": "500"}
     }

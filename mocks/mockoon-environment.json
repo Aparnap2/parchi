@@ -11,13 +11,13 @@
     {
       "uuid": "f8b52c90-1a11-4d40-9001-000000000101",
       "type": "http",
-      "documentation": "Sarvam-105B chat completions (success)",
+      "documentation": "Sarvam-105B chat completions (matches SarvamLanguageModelProvider default /v2/chat/completions)",
       "method": "post",
-      "endpoint": "v1/chat/completions",
+      "endpoint": "v2/chat/completions",
       "responses": [
         {
           "uuid": "f8b52c90-1a11-4d40-9001-000000000201",
-          "body": "{\"id\":\"chatcmpl-mock-1\",\"model\":\"sarvam-105b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"items\\\":[{\\\"query\\\":\\\"piyaj\\\",\\\"quantity\\\":25,\\\"unit\\\":\\\"kg\\\",\\\"pack_hint\\\":\\\"25 kg\\\"}]}\"}}],\"usage\":{\"prompt_tokens\":120,\"completion_tokens\":40}}",
+          "body": "{\"id\":\"chatcmpl-mock-1\",\"model\":\"sarvam-105b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"items\\\":[{\\\"query\\\":\\\"piyaj\\\",\\\"quantity\\\":25,\\\"unit\\\":\\\"kg\\\",\\\"raw_text\\\":\\\"25 kg piyaj\\\",\\\"pack_hint\\\":\\\"25 kg\\\"}],\\\"language\\\":\\\"hi_en\\\",\\\"confidence\\\":0.96}\"}}],\"usage\":{\"prompt_tokens\":120,\"completion_tokens\":40}}",
           "latency": 0,
           "statusCode": 200,
           "label": "Success",
@@ -59,16 +59,16 @@
     {
       "uuid": "f8b52c90-1a11-4d40-9001-000000000102",
       "type": "http",
-      "documentation": "Sarvam Vision Document AI (success & 500 failure)",
+      "documentation": "Sarvam Vision OCR job submission (matches SarvamOcrProvider /doc-ai/v1/job/extract)",
       "method": "post",
-      "endpoint": "v1/document-intelligence/extract",
+      "endpoint": "doc-ai/v1/job/extract",
       "responses": [
         {
           "uuid": "f8b52c90-1a11-4d40-9001-000000000203",
-          "body": "{\"job_id\":\"docjob-mock-1\",\"status\":\"completed\",\"items\":[{\"printed_item_description\":\"Onion\",\"quantity\":25,\"unit\":\"kg\",\"unit_rate\":\"800.00\",\"gst_rate\":\"0\",\"confidence\":{\"description\":0.97,\"quantity\":0.96,\"unit\":0.97,\"unit_rate\":0.95}}]}",
+          "body": "{\"job_id\":\"docjob-mock-1\",\"status\":\"queued\"}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Success",
+          "label": "Queued",
           "headers": [{"key": "Content-Type", "value": "application/json"}],
           "bodyType": "INLINE",
           "filePath": "",
@@ -105,9 +105,67 @@
       "responseMode": null
     },
     {
+      "uuid": "f8b52c90-1a11-4d40-9001-000000000104",
+      "type": "http",
+      "documentation": "Sarvam Vision OCR job status (matches /doc-ai/v1/job/:job_id/status)",
+      "method": "get",
+      "endpoint": "doc-ai/v1/job/:job_id/status",
+      "responses": [
+        {
+          "uuid": "f8b52c90-1a11-4d40-9001-000000000207",
+          "body": "{\"job_id\":\"docjob-mock-1\",\"status\":\"completed\"}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Completed",
+          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": true,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null
+    },
+    {
+      "uuid": "f8b52c90-1a11-4d40-9001-000000000105",
+      "type": "http",
+      "documentation": "Sarvam Vision OCR job results (matches /doc-ai/v1/job/:job_id/results)",
+      "method": "get",
+      "endpoint": "doc-ai/v1/job/:job_id/results",
+      "responses": [
+        {
+          "uuid": "f8b52c90-1a11-4d40-9001-000000000208",
+          "body": "{\"data\":{\"document_type\":\"vendor_challan\",\"items\":[{\"printed_item_description\":\"Onion\",\"quantity\":25,\"unit\":\"kg\",\"unit_rate\":\"800.00\",\"gst_rate\":\"0\",\"confidence\":{\"description\":0.97,\"quantity\":0.96,\"unit\":0.97,\"unit_rate\":0.95}}]}}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Results",
+          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": true,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null
+    },
+    {
       "uuid": "f8b52c90-1a11-4d40-9001-000000000103",
       "type": "http",
-      "documentation": "Saaras v4 Speech-to-Text (success & 401 auth error)",
+      "documentation": "Saaras v4 Speech-to-Text (matches SarvamSpeechToTextProvider /speech-to-text)",
       "method": "post",
       "endpoint": "speech-to-text",
       "responses": [
@@ -156,6 +214,8 @@
   "rootChildren": [
     {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000101"},
     {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000102"},
+    {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000104"},
+    {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000105"},
     {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000103"}
   ],
   "proxyMode": false,

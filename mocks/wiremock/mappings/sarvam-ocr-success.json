@@ -1,26 +1,11 @@
 {
   "request": {
     "method": "POST",
-    "urlPath": "/v1/document-intelligence/extract"
+    "urlPath": "/doc-ai/v1/job/extract"
   },
   "response": {
     "status": 200,
-    "headers": {
-      "Content-Type": "application/json"
-    },
-    "jsonBody": {
-      "job_id": "docjob-wm-1",
-      "status": "completed",
-      "items": [
-        {
-          "printed_item_description": "Onion",
-          "quantity": 25,
-          "unit": "kg",
-          "unit_rate": "800.00",
-          "gst_rate": "0",
-          "confidence": {"description": 0.97, "quantity": 0.96, "unit": 0.97, "unit_rate": 0.95}
-        }
-      ]
-    }
+    "headers": {"Content-Type": "application/json"},
+    "jsonBody": {"job_id": "docjob-wm-1", "status": "queued"}
   }
 }

@@ -116,6 +116,36 @@ def test_audit_events_are_append_only(pg_settings: Settings) -> None:
                 {"id": ev_id},
             )
             session.flush()
+        with pytest.raises(DBAPIError), org_session(app_engine, str(org_id)) as session:
+            session.execute(text("DELETE FROM audit_events WHERE id = :id"), {"id": ev_id})
+            session.flush()
     finally:
         admin_engine.dispose()
         app_engine.dispose()
+
+
+@pytest.mark.db
+def test_runtime_role_cannot_escalate_and_secdef_has_pinned_search_path(
+    pg_settings: Settings,
+) -> None:
+    app_engine = create_db_engine(pg_settings.test_database_url)
+    admin_engine = create_db_engine(pg_settings.test_admin_database_url)
+    try:
+        with pytest.raises(DBAPIError), app_engine.connect() as conn:
+            conn.execute(text("SET ROLE postgres"))
+        with admin_engine.connect() as conn:
+            rows = conn.execute(
+                text(
+                    "SELECT p.proname, p.proconfig "
+                    "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                    "WHERE n.nspname = 'public' AND p.prosecdef = true"
+                )
+            ).all()
+            assert rows, "expected SECURITY DEFINER actor resolver"
+            for name, config in rows:
+                assert config and any(str(c).startswith("search_path=") for c in config), (
+                    f"SECURITY DEFINER function {name} missing pinned search_path"
+                )
+    finally:
+        app_engine.dispose()
+        admin_engine.dispose()

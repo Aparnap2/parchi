@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/doc-ai/v1/job/[^/]+/status"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"Content-Type": "application/json"},
+    "jsonBody": {"job_id": "docjob-wm-1", "status": "completed"}
+  }
+}

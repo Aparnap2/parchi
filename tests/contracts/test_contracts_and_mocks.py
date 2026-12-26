@@ -36,9 +36,18 @@ def test_mockoon_environment_structure_and_routes() -> None:
     assert route_ids == child_ids
     assert len(route_ids) >= 3
     for route in data["routes"]:
+        if route["endpoint"].endswith(("/status", "/results")):
+            assert any(resp["statusCode"] == 200 for resp in route["responses"])
+            continue
         statuses = {resp["statusCode"] for resp in route["responses"]}
         assert 200 in statuses
         assert any(code >= 400 for code in statuses)
+    endpoints = {r["endpoint"] for r in data["routes"]}
+    assert "v2/chat/completions" in endpoints
+    assert "doc-ai/v1/job/extract" in endpoints
+    assert "doc-ai/v1/job/:job_id/status" in endpoints
+    assert "doc-ai/v1/job/:job_id/results" in endpoints
+    assert "speech-to-text" in endpoints
 
 
 @pytest.mark.contract

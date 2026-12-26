@@ -1,13 +1,11 @@
 {
   "request": {
     "method": "POST",
-    "urlPath": "/v1/chat/completions"
+    "urlPath": "/v2/chat/completions"
   },
   "response": {
     "status": 200,
-    "headers": {
-      "Content-Type": "application/json"
-    },
+    "headers": {"Content-Type": "application/json"},
     "jsonBody": {
       "id": "chatcmpl-wm-1",
       "model": "sarvam-105b",
@@ -16,7 +14,7 @@
           "index": 0,
           "message": {
             "role": "assistant",
-            "content": "{\"items\":[{\"query\":\"piyaj\",\"quantity\":25,\"unit\":\"kg\",\"pack_hint\":\"25 kg\"}]}"
+            "content": "{\"items\":[{\"query\":\"piyaj\",\"quantity\":25,\"unit\":\"kg\",\"raw_text\":\"25 kg piyaj\",\"pack_hint\":\"25 kg\"}],\"language\":\"hi_en\",\"confidence\":0.96}"
           }
         }
       ],

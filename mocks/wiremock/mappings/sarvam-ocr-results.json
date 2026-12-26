@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/doc-ai/v1/job/[^/]+/results"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"Content-Type": "application/json"},
+    "jsonBody": {
+      "data": {
+        "document_type": "vendor_challan",
+        "items": [
+          {
+            "printed_item_description": "Onion",
+            "quantity": 25,
+            "unit": "kg",
+            "unit_rate": "800.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.96, "unit": 0.97, "unit_rate": 0.95}
+          }
+        ]
+      }
+    }
+  }
+}
