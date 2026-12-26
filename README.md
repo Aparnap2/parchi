@@ -35,10 +35,39 @@ All inline buttons use single-use, hashed, version-bound opaque callback tokens 
 
 ## 4. Architecture
 
+```mermaid
+flowchart LR
+    U["Chef / Helper / Owner / Accountant"] <-->|Telegram updates & buttons| WH["FastAPI /telegram/webhook"]
+    WH --> OR["bot/orchestrator.py (idempotent)"]
+    OR --> SV["services/* (auth, callbacks, challans, exports)"]
+    SV --> TM["tools/* (5 strict Pydantic contracts)"]
+    TM --> DM["domain/* (paise, Decimal, GST/ITC, state machine)"]
+    SV --> PR["Providers: Recorded / Sarvam / Mockoon"]
+    SV --> PG["PostgreSQL 16 (31 tables, FORCE RLS, parchi_app)"]
+    SV --> AU["audit_events (append-only trigger)"]
+    SV --> OB["outbox_messages (retry + dead-letter)"]
+```
+
 - **API / Webhook:** FastAPI (`src/parchi/api/app.py`) with `/health`, `/telegram/webhook`, `/api/v1/exports/monthly`, and internal `/api/v1/tools/*` endpoints.
 - **Bot & Orchestrator:** aiogram 3 wiring (`src/parchi/bot/app.py`) and idempotent update processor (`src/parchi/bot/orchestrator.py`).
 - **Domain Engine:** pure Python integer paise + `Decimal` quantities (`src/parchi/domain/`).
 - **Persistence:** PostgreSQL 16 + SQLAlchemy 2 + Alembic, with `ENABLE` + `FORCE ROW LEVEL SECURITY` on all 31 tenant tables and least-privilege runtime role `parchi_app` (`NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE`).
+
+## 4.1 Real Offline Evidence Captures
+
+> **Honest labeling:** These screenshots are captured from real offline runs of `parchi` against PostgreSQL 16 (`parchi_app` forced RLS) and recorded Sarvam fixtures — **not** live Telegram mobile client screenshots or mockups. Live Telegram recordings require a staging bot token and test group (see [docs/media/demo/README.md](docs/media/demo/README.md)).
+
+### Offline verification gates & 25-night replay (`parchi replay`)
+![parchi CLI verification and 25-night replay output](docs/media/screenshots/cli/parchi-replay-terminal.png)
+
+### Verbatim orchestrator outbox transcript (C01 closing indent → approval → E08 `/correct` → discrepancy)
+![parchi verbatim orchestrator outbox transcript](docs/media/screenshots/cli/orchestrator-transcript.png)
+
+### Real pytest evidence report (98 passed)
+![parchi pytest HTML report screenshot](docs/media/screenshots/security/pytest-report.png)
+
+### Live FastAPI OpenAPI / Swagger UI (`/docs`)
+![parchi FastAPI OpenAPI Swagger UI](docs/media/screenshots/cli/fastapi-openapi-docs.png)
 
 ## 5. Deterministic financial engine
 
