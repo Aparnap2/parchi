@@ -129,7 +129,7 @@ flowchart TD
 ### Verbatim orchestrator outbox transcript (C01 closing indent → approval → E08 `/correct` → discrepancy)
 ![parchi verbatim orchestrator outbox transcript](docs/media/screenshots/cli/orchestrator-transcript.png)
 
-### Real pytest evidence report (98 passed)
+### Real pytest evidence report (screenshot captured at commit `cc24bdc`, 98 tests; latest suite has 121 passing tests)
 ![parchi pytest HTML report screenshot](docs/media/screenshots/security/pytest-report.png)
 
 ### Live FastAPI OpenAPI / Swagger UI (`/docs`)
@@ -194,7 +194,10 @@ Fixtures: `replay/fixtures/clean/C01..C15.json` (15 clean nights) and `replay/fi
 
 - Allowlisted Telegram numeric user IDs + organization memberships + RBAC permissions.
 - Single-use, version-bound, hashed callback tokens (`<= 64` bytes).
-- Webhook secret verification via `hmac.compare_digest`.
+- Webhook secret verification via `hmac.compare_digest` (Telegram `setWebhook` requires `1–256` chars matching `[A-Za-z0-9_-]`) plus `2 MiB` webhook JSON cap.
+- CSV exports neutralize formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) while preserving legitimate negative numeric values.
+- `/status` scopes `ChallanReconciliation` rows to the current outlet (`PurchaseOrder.outlet_id`).
+- `/health` returns HTTP `503` (`status="degraded"`) when PostgreSQL is unreachable.
 - Append-only `audit_events` table enforced by PostgreSQL trigger.
 - Forced RLS on 31 tenant tables; non-owner runtime role `parchi_app`.
 - Semgrep CE custom rules (`security/semgrep/parchi.yml`) and product-scope drift gate (`scripts/check_scope.py`).
@@ -211,7 +214,15 @@ Purchase orders are never exported as invoices, and credit-note drafts are never
 
 ## 11. Deployment
 
-See `Dockerfile`, `docker-compose.yml`, and `docs/deployment.md`. Run `parchi migrate` and `parchi serve` behind HTTPS with `TELEGRAM_WEBHOOK_SECRET`, `DATABASE_URL` (`parchi_app`), and `SARVAM_API_KEY` supplied via environment secrets.
+See `Dockerfile`, `docker-compose.yml`, and `docs/deployment.md`. Run `parchi migrate`, `parchi serve`, and `parchi worker` behind HTTPS with `TELEGRAM_WEBHOOK_SECRET` (`[A-Za-z0-9_-]`, `1–256` chars), `DATABASE_URL` (`parchi_app`), and `SARVAM_API_KEY` supplied via environment secrets.
+
+```bash
+# Run one durable worker pass (outbox drain + stale PENDING_OWNER_APPROVAL expiry)
+parchi worker --once
+
+# Or run continuously (PostgreSQL only — no Redis/Celery/Temporal required)
+parchi worker --poll-seconds 5
+```
 
 ## 12. License
 
