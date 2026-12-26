@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/chat/completions"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": "chatcmpl-wm-1",
+      "model": "sarvam-105b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\"items\":[{\"query\":\"piyaj\",\"quantity\":25,\"unit\":\"kg\",\"pack_hint\":\"25 kg\"}]}"
+          }
+        }
+      ],
+      "usage": {"prompt_tokens": 120, "completion_tokens": 40}
+    }
+  }
+}

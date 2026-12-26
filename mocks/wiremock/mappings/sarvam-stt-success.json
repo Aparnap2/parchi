@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/speech-to-text"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"Content-Type": "application/json"},
+    "jsonBody": {
+      "transcript": "kal shokale 25 kg piyaj ar 5 kg alu lagbe",
+      "language_code": "bn-IN",
+      "confidence": 0.94
+    }
+  }
+}

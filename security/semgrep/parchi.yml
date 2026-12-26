@@ -1,0 +1,61 @@
+rules:
+  - id: parchi-no-pickle
+    languages: [python]
+    severity: ERROR
+    message: "Never deserialize untrusted data with pickle in parchi."
+    patterns:
+      - pattern-either:
+          - pattern: pickle.loads(...)
+          - pattern: pickle.load(...)
+    paths:
+      include:
+        - src/
+
+  - id: parchi-no-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: "Never use eval() or exec() in production code."
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+    paths:
+      include:
+        - src/
+
+  - id: parchi-no-sql-fstring
+    languages: [python]
+    severity: ERROR
+    message: "Do not build SQL strings with f-strings; use bound parameters."
+    patterns:
+      - pattern: $CONN.execute(f"...")
+    paths:
+      include:
+        - src/
+
+  - id: parchi-no-wa-me-scope-drift
+    languages: [python]
+    severity: ERROR
+    message: "parchi MVP is Telegram-only; wa.me / WhatsApp integrations are out of scope."
+    pattern-regex: "wa\\.me/|graph\\.facebook\\.com/.*/messages"
+    paths:
+      include:
+        - src/
+
+  - id: parchi-no-hardcoded-telegram-token
+    languages: [python]
+    severity: ERROR
+    message: "Possible hardcoded Telegram bot token detected."
+    pattern-regex: "\\b[0-9]{8,10}:[A-Za-z0-9_-]{35}\\b"
+    paths:
+      include:
+        - src/
+
+  - id: parchi-no-print-in-src
+    languages: [python]
+    severity: WARNING
+    message: "Use structured logging instead of print() in src/."
+    pattern: print(...)
+    paths:
+      include:
+        - src/
