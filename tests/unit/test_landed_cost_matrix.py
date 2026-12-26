@@ -7,11 +7,33 @@ all ITC statuses, delivery charges, pack overbuy and split baskets.
 
 from __future__ import annotations
 
-import random
 from decimal import ROUND_HALF_UP, Decimal
 
 from parchi.domain.tax import compute_line_landed_cost
 from parchi.tools import schemas as _schemas  # noqa: F401
+
+
+class _SplitMix64:
+    """Small deterministic PRNG so the matrix is identical across Python versions."""
+
+    def __init__(self, seed: int) -> None:
+        self._state = seed & ((1 << 64) - 1)
+
+    def next_u64(self) -> int:
+        self._state = (self._state + 0x9E3779B97F4A7C15) & ((1 << 64) - 1)
+        value = self._state
+        value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & ((1 << 64) - 1)
+        value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & ((1 << 64) - 1)
+        return value ^ (value >> 31)
+
+    def randint(self, low: int, high: int) -> int:
+        return low + self.next_u64() % (high - low + 1)
+
+    def choice(self, values: list):
+        return values[self.next_u64() % len(values)]
+
+    def random(self) -> float:
+        return self.next_u64() / 2**64
 
 
 def _round(value: Decimal) -> int:
@@ -44,7 +66,7 @@ def _expected_line(
 
 
 def test_one_thousand_landed_cost_cases(tax_registry) -> None:
-    rng = random.Random(20261226)
+    rng = _SplitMix64(20261226)
     passed = 0
     for _ in range(1000):
         unit_price = rng.randint(1, 500_000)
