@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="parchi social preview">
+  <defs>
+    <!-- Deep obsidian studio backdrop -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1E23"/>
+      <stop offset="50%" stop-color="#18181B"/>
+      <stop offset="100%" stop-color="#0C0C0E"/>
+    </linearGradient>
+
+    <!-- Warm turmeric aura behind the 3D mark -->
+    <radialGradient id="aura" cx="24%" cy="50%" r="36%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="cornerGlow" cx="92%" cy="12%" r="34%">
+      <stop offset="0%" stop-color="#FAF9F6" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FAF9F6" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle architectural dot pattern -->
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.2" fill="#FAF9F6" opacity="0.08"/>
+    </pattern>
+
+    <!-- Paper & 3D gradients -->
+    <linearGradient id="backSlip" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3F3F46"/>
+      <stop offset="100%" stop-color="#222226"/>
+    </linearGradient>
+
+    <linearGradient id="paperFace" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#FAF9F6"/>
+      <stop offset="100%" stop-color="#E4DFD3"/>
+    </linearGradient>
+
+    <linearGradient id="paperEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4CEC0"/>
+      <stop offset="100%" stop-color="#9E9788"/>
+    </linearGradient>
+
+    <linearGradient id="amberCoin" x1="20%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="28%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+
+    <linearGradient id="amberBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+
+    <linearGradient id="coinRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#78350F" stop-opacity="0.45"/>
+    </linearGradient>
+
+    <filter id="slipShadow" x="-30%" y="-25%" width="160%" height="165%">
+      <feDropShadow dx="0" dy="28" stdDeviation="24" flood-color="#000000" flood-opacity="0.62"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.42"/>
+    </filter>
+
+    <filter id="coinShadow" x="-35%" y="-30%" width="170%" height="175%">
+      <feDropShadow dx="0" dy="14" stdDeviation="11" flood-color="#18181B" flood-opacity="0.46"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#B45309" flood-opacity="0.38"/>
+    </filter>
+
+    <clipPath id="coinClipBig">
+      <circle cx="364" cy="382" r="68"/>
+    </clipPath>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#dots)"/>
+  <rect width="1280" height="640" fill="url(#aura)"/>
+  <rect width="1280" height="640" fill="url(#cornerGlow)"/>
+
+  <!-- Subtle top & bottom framing accent -->
+  <rect x="0" y="0" width="1280" height="5" fill="url(#amberBar)"/>
+  <rect x="18" y="18" width="1244" height="604" rx="20" fill="none" stroke="#FAF9F6" stroke-opacity="0.08" stroke-width="1.5"/>
+
+  <!-- Left: Hero 3D floating parchi slip -->
+  <g transform="translate(36, 12)">
+    <!-- Back slip stack -->
+    <g transform="rotate(-10 232 310)">
+      <path d="M 122 146 L 146 124 L 170 146 L 194 124 L 218 146 L 242 124 L 266 146 L 290 124 L 314 146 L 314 452 C 314 466 303 477 289 477 L 147 477 C 133 477 122 466 122 452 Z"
+            fill="url(#backSlip)" stroke="#FAF9F6" stroke-opacity="0.14" stroke-width="2"/>
+    </g>
+
+    <!-- Main receipt slip -->
+    <g transform="rotate(3 245 310)" filter="url(#slipShadow)">
+      <!-- Extruded thickness edge (clean slab matching slip radius) -->
+      <path d="M 124 162 L 336 162 L 336 442 C 336 456 324 468 310 468 L 150 468 C 136 468 124 456 124 442 Z"
+            fill="url(#paperEdge)" transform="translate(9, 12)"/>
+
+      <!-- Paper front with zig-zag tear -->
+      <path d="M 124 156 L 146 130 L 168 156 L 190 130 L 212 156 L 234 130 L 256 156 L 278 130 L 300 156 L 322 130 L 336 148 L 336 442 C 336 456 324 468 310 468 L 150 468 C 136 468 124 456 124 442 Z"
+            fill="url(#paperFace)"/>
+
+      <!-- Top specular rim highlight -->
+      <path d="M 126 156 L 146 132 L 168 156 L 190 132 L 212 156 L 234 132 L 256 156 L 278 132 L 300 156 L 322 132 L 335 148"
+            fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+      <!-- Crisp ledger content -->
+      <rect x="156" y="198" width="96" height="16" rx="8" fill="#18181B" opacity="0.9"/>
+      <rect x="156" y="232" width="142" height="10" rx="5" fill="#71717A" opacity="0.46"/>
+      <rect x="156" y="254" width="112" height="10" rx="5" fill="#71717A" opacity="0.32"/>
+      <rect x="156" y="276" width="84" height="10" rx="5" fill="#71717A" opacity="0.24"/>
+
+      <!-- Dashed perforation -->
+      <line x1="156" y1="318" x2="304" y2="318" stroke="#D4D4D8" stroke-width="3" stroke-dasharray="8 8"/>
+
+      <!-- Total line with crisp rupee mark -->
+      <g transform="translate(158, 356)" fill="none" stroke="#18181B" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+        <line x1="0" y1="4" x2="26" y2="4"/>
+        <line x1="0" y1="15" x2="26" y2="15"/>
+        <path d="M 6 4 C 20 4 21 24 6 24 L 22 44"/>
+      </g>
+      <rect x="198" y="382" width="52" height="12" rx="6" fill="#F59E0B" opacity="0.9"/>
+      <rect x="156" y="424" width="104" height="8" rx="4" fill="#18181B" opacity="0.14"/>
+    </g>
+
+    <!-- Floating sculpted 3D amber checkmark coin -->
+    <g filter="url(#coinShadow)">
+      <circle cx="364" cy="390" r="68" fill="#92400E"/>
+      <circle cx="364" cy="382" r="68" fill="url(#amberCoin)"/>
+      <g clip-path="url(#coinClipBig)">
+        <ellipse cx="352" cy="328" rx="66" ry="38" fill="#FFFFFF" opacity="0.28"/>
+      </g>
+      <circle cx="364" cy="382" r="66.5" fill="none" stroke="url(#coinRim)" stroke-width="2.5"/>
+      <path d="M 333 384 L 355 406 L 398 360"
+            fill="none" stroke="#78350F" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" transform="translate(0, 3)"/>
+      <path d="M 333 382 L 355 404 L 398 358"
+            fill="none" stroke="#FAF9F6" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- Right: Typography & positioning -->
+  <g transform="translate(500, 0)">
+    <!-- Small eyebrow pill -->
+    <rect x="0" y="138" width="224" height="34" rx="17" fill="#27272A" stroke="#F59E0B" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle cx="20" cy="155" r="5" fill="#F59E0B"/>
+    <text x="34" y="160" font-family="'DejaVu Sans Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="14" font-weight="600" fill="#F59E0B" letter-spacing="0.8">OPEN-SOURCE · MIT</text>
+
+    <!-- Main wordmark -->
+    <text x="-4" y="294" font-family="'DejaVu Sans Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="136" font-weight="700" fill="#FAF9F6" letter-spacing="-4">parchi</text>
+
+    <!-- Subtitle -->
+    <text x="2" y="348" font-family="'DejaVu Sans Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="27" font-weight="500" fill="#F59E0B" letter-spacing="-0.4">telegram procurement &amp; challan desk</text>
+
+    <!-- Clean value line -->
+    <text x="2" y="404" font-family="'DejaVu Sans', Inter, system-ui, sans-serif" font-size="24" fill="#A1A1AA">Zero-dashboard vendor comparison, GST landed cost,</text>
+    <text x="2" y="438" font-family="'DejaVu Sans', Inter, system-ui, sans-serif" font-size="24" fill="#A1A1AA">owner approval &amp; challan reconciliation for Indian kitchens.</text>
+
+    <!-- Minimalist feature pills -->
+    <g transform="translate(0, 480)" font-family="'DejaVu Sans Mono', ui-monospace, monospace" font-size="16" fill="#FAF9F6">
+      <rect x="0" y="0" width="206" height="42" rx="10" fill="#27272A" stroke="#FAF9F6" stroke-opacity="0.14"/>
+      <text x="103" y="27" text-anchor="middle">deterministic INR</text>
+
+      <rect x="220" y="0" width="160" height="42" rx="10" fill="#27272A" stroke="#FAF9F6" stroke-opacity="0.14"/>
+      <text x="300" y="27" text-anchor="middle">forced RLS</text>
+
+      <rect x="394" y="0" width="194" height="42" rx="10" fill="#27272A" stroke="#FAF9F6" stroke-opacity="0.14"/>
+      <text x="491" y="27" text-anchor="middle">25-night replay</text>
+    </g>
+  </g>
+</svg>
