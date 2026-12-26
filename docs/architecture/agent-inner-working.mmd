@@ -1,0 +1,46 @@
+flowchart TD
+    IN["Untrusted Input\n(Hinglish / Banglish text, voice note, challan photo)"]
+    IDEM["Idempotency Claim\nUNIQUE (bot_id, update_id)"]
+    AUTH["Identity & RBAC\nNumeric Telegram ID -> role & org_id"]
+
+    subgraph AI["AI Layer (Ambiguity Only — Never Money or Authority)"]
+        STT["Saaras v4 STT\n(voice -> transcript)"]
+        LLM["Sarvam-105B LLM\n(text -> structured intent JSON)"]
+        OCR["Sarvam Vision OCR\n(photo/PDF -> items + field confidence)"]
+    end
+
+    VAL["Strict Pydantic v2 Gate\nextra=forbid · no invented prices/SKUs"]
+
+    subgraph DET["Deterministic Python Tool Engine (Source of Financial Truth)"]
+        T1["resolve_sku_alias\n(canonical SKU + pack check)"]
+        T2["get_vendor_offers\n(Decimal qty, GST, ITC, MOQ, freight)"]
+        T3["simulate_dish_margin\n(food cost separate from commission)"]
+        T4["reconcile_challan\n(cumulative qty, price/GST variance)"]
+        T5["draft_vendor_message\n(approved version check, <=256 copy)"]
+    end
+
+    GATE{"Confidence >= 0.85\nand Pack Resolved?"}
+    CLAR["Fail Closed\nClarification Buttons or /correct\n(never guess packs or missing qty)"]
+    AUTH_GATE{"Consequential Action?\n(Order PO / Credit-Note Draft)"}
+    OWNER["Explicit Owner Approval\nSingle-use hashed token (FOR UPDATE)\nversion-bound, <=64 bytes"]
+    PERSIST["PostgreSQL 16 (FORCE RLS)\nState transition + append-only audit_events\n+ transactional outbox_messages"]
+    OUT["Telegram Reply / Copy-Ready Draft\n(external_send_performed = false)"]
+
+    IN --> IDEM --> AUTH
+    AUTH -->|voice| STT --> LLM
+    AUTH -->|text| LLM
+    AUTH -->|photo / PDF| OCR
+    LLM --> VAL
+    OCR --> VAL
+    VAL --> DET
+    T1 --> GATE
+    OCR -.confidence / missing lines.-> GATE
+    GATE -->|No| CLAR
+    CLAR -->|staff confirms or /correct| DET
+    GATE -->|Yes| T2 & T4 & T3
+    T2 & T4 --> AUTH_GATE
+    AUTH_GATE -->|Yes| OWNER
+    OWNER -->|Approved exact version| T5 --> PERSIST
+    OWNER -->|Rejected / Revised| PERSIST
+    AUTH_GATE -->|No| PERSIST
+    PERSIST --> OUT

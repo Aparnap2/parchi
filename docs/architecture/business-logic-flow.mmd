@@ -1,0 +1,56 @@
+flowchart TD
+    subgraph Night["1. Closing Indent (Night)"]
+        N1["Kitchen demand arrives\n(e.g. '25 kg piyaj, 10 kg alu, 4 bundle dhaniya')"]
+        N2["Normalize informal terms & units\n(piyaj -> Onion, kanda -> Onion, g/kg/ml/l)"]
+        N3{"Pack size explicit?\n(e.g. 5 L jar vs 15 L tin)"}
+        N4["Hold in NEEDS_CLARIFICATION\nAsk chef via inline button"]
+    end
+
+    subgraph Cost["2. Deterministic Landed-Cost Engine"]
+        C1["Match active vendor rate cards\n(validity date + outlet scope)"]
+        C2["Compute line GST & tax backing-out\n(0/5/12/18%, inclusive vs exclusive)"]
+        C3{"ITC status known?"}
+        C4["Treat unknown ITC as non-recoverable\n+ emit warning flag"]
+        C5["Evaluate MOQ, free-delivery threshold\n& freight per vendor basket"]
+        C6["Rank lowest economic landed cost\n(integer paise, ROUND_HALF_UP)"]
+    end
+
+    subgraph Approve["3. Human Authorization & External Sharing"]
+        A1["Post single owner approval card\n(gross cash vs economic landed cost)"]
+        A2{"Owner decision"}
+        A3["Material revision after approval?\nIncrement version & VOID prior approval"]
+        A4["Render copy-ready vendor order draft\nStaff shares outside parchi (manual)"]
+    end
+
+    subgraph Morning["4. Morning Receiving & Reconciliation"]
+        M1["Store helper uploads challan photo / PDF"]
+        M2["OCR extracts printed lines + confidence"]
+        M3{"Every PO line present\n& confidence >= 0.85?"}
+        M4["Keep missing/blurry lines unconfirmed\nPrompt /correct <item> <qty> <unit>"]
+        M5["Cumulative split-delivery math\n(partial_delivery != final shortage)"]
+        M6{"Confirmed final variance?"}
+        M7["MATCHED\nReady for export"]
+        M8["DISCREPANCY\n(short / excess / price / GST / unit mismatch)"]
+    end
+
+    subgraph Close["5. Dispute Draft & Accounting Close"]
+        D1["Owner explicitly approves\ncredit-note DRAFT (never auto-issued)"]
+        D2["Copy-ready claim draft with evidence\n(PO snapshot + hashed challan)"]
+        D3["Monthly exports (accountant)\nPOS CSV · Accounting JSON · Variance CSV · Audit JSONL"]
+    end
+
+    N1 --> N2 --> N3
+    N3 -->|No| N4 --> N3
+    N3 -->|Yes| C1 --> C2 --> C3
+    C3 -->|Unknown| C4 --> C5
+    C3 -->|Known| C5
+    C5 --> C6 --> A1 --> A2
+    A2 -->|Reject| A1
+    A2 -->|Approve| A4
+    A4 -.chef /revise.-> A3 --> A1
+    A4 --> M1 --> M2 --> M3
+    M3 -->|No| M4 --> M5
+    M3 -->|Yes| M5
+    M5 --> M6
+    M6 -->|None| M7 --> D3
+    M6 -->|Variance| M8 --> D1 --> D2 --> D3

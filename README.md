@@ -27,6 +27,11 @@ Small Indian restaurants and cloud kitchens juggle digital supply platforms alon
 8. Deterministic reconciliation flags shortages, excess, unit/pack mismatches, price variances, and GST mismatches.
 9. Owner approves any short-supply credit-note **draft**; accountant exports POS/accounting CSV and JSON packs.
 
+### Illustrative workflow concept (wireframe)
+![parchi workflow concept wireframe — Telegram-only MVP](docs/media/wireframes/parchi-workflow-concept.png)
+
+> *Illustrative UX concept wireframe — aligned to the Telegram-only MVP (`copy-ready` vendor text, no `wa.me` links, no guaranteed approval-time claim). Real offline captures appear in §4.1 below.*
+
 ## 3. Telegram workflow
 
 Commands: `/start`, `/help`, `/indent`, `/revise <change>`, `/correct <item> <qty> <unit>`, `/status`, `/morning_challan`.
@@ -46,6 +51,67 @@ flowchart LR
     SV --> PG["PostgreSQL 16 (31 tables, FORCE RLS, parchi_app)"]
     SV --> AU["audit_events (append-only trigger)"]
     SV --> OB["outbox_messages (retry + dead-letter)"]
+```
+
+### Agent inner working (LLM containment & deterministic tools)
+
+```mermaid
+flowchart TD
+    IN["Untrusted Input\n(Hinglish / Banglish text, voice note, challan photo)"]
+    IDEM["Idempotency Claim (UNIQUE bot_id + update_id)"]
+    AUTH["Identity & RBAC (numeric Telegram ID -> role & org_id)"]
+    STT["Saaras v4 STT (voice -> transcript)"]
+    LLM["Sarvam-105B LLM (text -> intent JSON)"]
+    OCR["Sarvam Vision OCR (photo/PDF -> items + confidence)"]
+    VAL["Strict Pydantic v2 Gate (extra=forbid · no invented prices/SKUs)"]
+    DET["Deterministic Python Tool Engine\n(resolve_sku_alias · get_vendor_offers · simulate_dish_margin\nreconcile_challan · draft_vendor_message)"]
+    GATE{"Confidence >= 0.85 &\nPack Resolved?"}
+    CLAR["Fail Closed: Clarification / /correct"]
+    OWNER["Explicit Owner Token Approval\n(FOR UPDATE · version-bound · <=64B)"]
+    PERSIST["PostgreSQL 16 (FORCE RLS) + Audit + Outbox"]
+    OUT["Telegram Reply / Copy-Ready Draft\n(external_send_performed = false)"]
+
+    IN --> IDEM --> AUTH
+    AUTH -->|voice| STT --> LLM
+    AUTH -->|text| LLM
+    AUTH -->|photo / PDF| OCR
+    LLM --> VAL
+    OCR --> VAL
+    VAL --> DET --> GATE
+    GATE -->|No| CLAR --> DET
+    GATE -->|Yes| OWNER --> PERSIST --> OUT
+```
+
+### End-to-end restaurant business logic flow
+
+```mermaid
+flowchart TD
+    N1["1. Night Closing Indent\n(text / voice, regional slang)"]
+    N2{"Pack explicit?\n(5 L vs 15 L)"}
+    N3["NEEDS_CLARIFICATION\n(ask chef via inline button)"]
+    C1["2. Landed-Cost Engine\n(GST 0/5/12/18%, ITC, MOQ, freight)"]
+    C2["Unknown ITC -> non-recoverable + warning"]
+    A1["3. Single Owner Approval Card\n(cash vs economic landed cost)"]
+    A2["Material /revise after approval\n-> new version & void prior approval"]
+    A3["Copy-ready vendor draft\n(staff shares outside parchi)"]
+    M1["4. Morning Receiving\n(challan photo/PDF -> OCR)"]
+    M2{"All PO lines present &\nconfidence >= 0.85?"}
+    M3["Keep unconfirmed -> /correct <item> <qty> <unit>"]
+    M4["Cumulative split-delivery reconciliation\n(partial != final shortage)"]
+    D1{"Confirmed final variance?"}
+    D2["5. Owner-approved credit-note DRAFT\n(never auto-issued)"]
+    D3["Monthly Exports (POS CSV · Accounting JSON\nVariance CSV · Audit JSONL)"]
+
+    N1 --> N2
+    N2 -->|No| N3 --> N2
+    N2 -->|Yes| C1 --> C2 --> A1 --> A3
+    A3 -.revision.-> A2 --> A1
+    A3 --> M1 --> M2
+    M2 -->|No| M3 --> M4
+    M2 -->|Yes| M4
+    M4 --> D1
+    D1 -->|None| D3
+    D1 -->|Variance| D2 --> D3
 ```
 
 - **API / Webhook:** FastAPI (`src/parchi/api/app.py`) with `/health`, `/telegram/webhook`, `/api/v1/exports/monthly`, and internal `/api/v1/tools/*` endpoints.
@@ -161,8 +227,8 @@ MIT License — see [LICENSE](LICENSE).
 - [Known limitations](docs/evidence/known-limitations.md) · [Demo capture plan](docs/media/demo/README.md)
 
 ### Editable Mermaid architecture diagrams
-- [System architecture](docs/architecture/system-architecture.mmd) · [Closing indent sequence](docs/architecture/indent-sequence.mmd)
-- [Challan reconciliation sequence](docs/architecture/challan-sequence.mmd) · [Approval state machine](docs/architecture/approval-state-machine.mmd)
+- [System architecture](docs/architecture/system-architecture.mmd) · [Agent inner working](docs/architecture/agent-inner-working.mmd) · [Business logic flow](docs/architecture/business-logic-flow.mmd)
+- [Closing indent sequence](docs/architecture/indent-sequence.mmd) · [Challan reconciliation sequence](docs/architecture/challan-sequence.mmd) · [Approval state machine](docs/architecture/approval-state-machine.mmd)
 - [Data model / ERD](docs/architecture/data-model.mmd) · [Security boundaries](docs/architecture/security-boundaries.mmd)
 - [Outbox lifecycle](docs/architecture/outbox-lifecycle.mmd) · [Provider adapters](docs/architecture/provider-adapters.mmd)
 
