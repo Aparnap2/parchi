@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "locale": {
+      "enum": [
+        "en",
+        "hi_en",
+        "bn_en"
+      ],
+      "title": "Locale",
+      "type": "string"
+    },
+    "purpose": {
+      "enum": [
+        "purchase_order",
+        "short_supply_credit_note"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "style": {
+      "enum": [
+        "concise",
+        "polite"
+      ],
+      "title": "Style",
+      "type": "string"
+    }
+  },
+  "required": [
+    "purpose",
+    "entity_id",
+    "locale",
+    "style"
+  ],
+  "title": "DraftVendorMessageInput",
+  "type": "object"
+}

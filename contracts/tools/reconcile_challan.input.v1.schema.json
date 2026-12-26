@@ -1,0 +1,132 @@
+{
+  "$defs": {
+    "ReconcileLineInput": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Evidence Confidence",
+          "type": "number"
+        },
+        "human_confirmed": {
+          "title": "Human Confirmed",
+          "type": "boolean"
+        },
+        "invoice_gst_rate_bps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invoice Gst Rate Bps"
+        },
+        "invoice_unit_rate_paise": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invoice Unit Rate Paise"
+        },
+        "loose_base_qty": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Loose Base Qty",
+          "type": "number"
+        },
+        "pack_count": {
+          "minimum": 0,
+          "title": "Pack Count",
+          "type": "number"
+        },
+        "po_line_id": {
+          "title": "Po Line Id",
+          "type": "string"
+        },
+        "received_pack_id": {
+          "title": "Received Pack Id",
+          "type": "string"
+        },
+        "source_line_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Line Text"
+        }
+      },
+      "required": [
+        "po_line_id",
+        "received_pack_id",
+        "pack_count",
+        "evidence_confidence",
+        "human_confirmed"
+      ],
+      "title": "ReconcileLineInput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "challan_reference": {
+      "title": "Challan Reference",
+      "type": "string"
+    },
+    "delivery_id": {
+      "title": "Delivery Id",
+      "type": "string"
+    },
+    "delivery_is_final": {
+      "title": "Delivery Is Final",
+      "type": "boolean"
+    },
+    "invoice_reference": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Invoice Reference"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/ReconcileLineInput"
+      },
+      "title": "Lines",
+      "type": "array"
+    },
+    "purchase_order_id": {
+      "title": "Purchase Order Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "purchase_order_id",
+    "delivery_id",
+    "challan_reference",
+    "delivery_is_final",
+    "lines"
+  ],
+  "title": "ReconcileChallanInput",
+  "type": "object"
+}

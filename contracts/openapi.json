@@ -1,0 +1,1898 @@
+{
+  "components": {
+    "schemas": {
+      "DishIngredientInput": {
+        "additionalProperties": false,
+        "properties": {
+          "quantity_per_portion": {
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity Per Portion",
+            "type": "number"
+          },
+          "sku_id": {
+            "title": "Sku Id",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku_id",
+          "quantity_per_portion",
+          "unit"
+        ],
+        "title": "DishIngredientInput",
+        "type": "object"
+      },
+      "DishMarginBreakdownLine": {
+        "additionalProperties": false,
+        "properties": {
+          "ingredient_cost_paise": {
+            "title": "Ingredient Cost Paise",
+            "type": "integer"
+          },
+          "quantity_per_portion": {
+            "title": "Quantity Per Portion",
+            "type": "number"
+          },
+          "sku_id": {
+            "title": "Sku Id",
+            "type": "string"
+          },
+          "unit_cost_paise": {
+            "title": "Unit Cost Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sku_id",
+          "quantity_per_portion",
+          "unit_cost_paise",
+          "ingredient_cost_paise"
+        ],
+        "title": "DishMarginBreakdownLine",
+        "type": "object"
+      },
+      "DraftVendorMessageApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/DraftVendorMessageInput"
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "payload"
+        ],
+        "title": "DraftVendorMessageApiRequest",
+        "type": "object"
+      },
+      "DraftVendorMessageInput": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "hi_en",
+              "bn_en"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "purchase_order",
+              "short_supply_credit_note"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "style": {
+            "enum": [
+              "concise",
+              "polite"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose",
+          "entity_id",
+          "locale",
+          "style"
+        ],
+        "title": "DraftVendorMessageInput",
+        "type": "object"
+      },
+      "DraftVendorMessageOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Version"
+          },
+          "copy_text_value": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copy Text Value"
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id"
+          },
+          "external_send_performed": {
+            "const": false,
+            "default": false,
+            "title": "External Send Performed",
+            "type": "boolean"
+          },
+          "requires_manual_external_action": {
+            "const": true,
+            "default": true,
+            "title": "Requires Manual External Action",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "drafted",
+              "blocked_not_approved",
+              "stale_approval",
+              "invalid_entity"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "telegram_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telegram Text"
+          }
+        },
+        "required": [
+          "status",
+          "telegram_text",
+          "approved_version",
+          "draft_id"
+        ],
+        "title": "DraftVendorMessageOutput",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "code"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ExportJobResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "export_type": {
+            "title": "Export Type",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "export_type",
+          "filename",
+          "row_count",
+          "status"
+        ],
+        "title": "ExportJobResponse",
+        "type": "object"
+      },
+      "GetVendorOffersApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/GetVendorOffersInput"
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "payload"
+        ],
+        "title": "GetVendorOffersApiRequest",
+        "type": "object"
+      },
+      "GetVendorOffersInput": {
+        "additionalProperties": false,
+        "properties": {
+          "basket_mode": {
+            "default": "same_vendor",
+            "enum": [
+              "same_vendor",
+              "allow_split"
+            ],
+            "title": "Basket Mode",
+            "type": "string"
+          },
+          "delivery_date": {
+            "format": "date",
+            "title": "Delivery Date",
+            "type": "string"
+          },
+          "delivery_slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Slot"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OfferRequestItem"
+            },
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "outlet_id": {
+            "title": "Outlet Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outlet_id",
+          "delivery_date",
+          "items"
+        ],
+        "title": "GetVendorOffersInput",
+        "type": "object"
+      },
+      "GetVendorOffersOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/VendorOffer"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "needs_pack_resolution",
+              "no_offers"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "offers",
+          "warnings"
+        ],
+        "title": "GetVendorOffersOutput",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "database": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Database"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "MonthlyExportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "outlet_id": {
+            "format": "uuid",
+            "title": "Outlet Id",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "outlet_id",
+          "period_start",
+          "period_end"
+        ],
+        "title": "MonthlyExportRequest",
+        "type": "object"
+      },
+      "MonthlyExportResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/ExportJobResponse"
+            },
+            "title": "Jobs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs"
+        ],
+        "title": "MonthlyExportResponse",
+        "type": "object"
+      },
+      "OfferBasket": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_fee_paise": {
+            "title": "Delivery Fee Paise",
+            "type": "integer"
+          },
+          "economic_landed_cost_paise": {
+            "title": "Economic Landed Cost Paise",
+            "type": "integer"
+          },
+          "gross_cash_cost_paise": {
+            "title": "Gross Cash Cost Paise",
+            "type": "integer"
+          },
+          "gst_total_paise": {
+            "title": "Gst Total Paise",
+            "type": "integer"
+          },
+          "minimum_order_met": {
+            "title": "Minimum Order Met",
+            "type": "boolean"
+          },
+          "minimum_order_shortfall_paise": {
+            "minimum": 0.0,
+            "title": "Minimum Order Shortfall Paise",
+            "type": "integer"
+          },
+          "recoverable_tax_paise": {
+            "title": "Recoverable Tax Paise",
+            "type": "integer"
+          },
+          "taxable_total_paise": {
+            "title": "Taxable Total Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "taxable_total_paise",
+          "gst_total_paise",
+          "recoverable_tax_paise",
+          "gross_cash_cost_paise",
+          "economic_landed_cost_paise",
+          "delivery_fee_paise",
+          "minimum_order_met",
+          "minimum_order_shortfall_paise"
+        ],
+        "title": "OfferBasket",
+        "type": "object"
+      },
+      "OfferLine": {
+        "additionalProperties": false,
+        "properties": {
+          "delivered_base_qty": {
+            "title": "Delivered Base Qty",
+            "type": "number"
+          },
+          "gst_rate_bps": {
+            "title": "Gst Rate Bps",
+            "type": "integer"
+          },
+          "itc_status": {
+            "enum": [
+              "eligible",
+              "ineligible",
+              "partial",
+              "unknown"
+            ],
+            "title": "Itc Status",
+            "type": "string"
+          },
+          "pack_count": {
+            "minimum": 1.0,
+            "title": "Pack Count",
+            "type": "integer"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "sku_id": {
+            "title": "Sku Id",
+            "type": "string"
+          },
+          "taxable_value_paise": {
+            "title": "Taxable Value Paise",
+            "type": "integer"
+          },
+          "unit_price_paise": {
+            "minimum": 0.0,
+            "title": "Unit Price Paise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sku_id",
+          "pack_id",
+          "pack_count",
+          "delivered_base_qty",
+          "unit_price_paise",
+          "taxable_value_paise",
+          "gst_rate_bps",
+          "itc_status"
+        ],
+        "title": "OfferLine",
+        "type": "object"
+      },
+      "OfferRequestItem": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_pack_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Pack Ids"
+          },
+          "base_unit": {
+            "title": "Base Unit",
+            "type": "string"
+          },
+          "requested_base_qty": {
+            "exclusiveMinimum": 0.0,
+            "title": "Requested Base Qty",
+            "type": "number"
+          },
+          "sku_id": {
+            "title": "Sku Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku_id",
+          "requested_base_qty",
+          "base_unit"
+        ],
+        "title": "OfferRequestItem",
+        "type": "object"
+      },
+      "ReconcileChallanApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/ReconcileChallanInput"
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "payload"
+        ],
+        "title": "ReconcileChallanApiRequest",
+        "type": "object"
+      },
+      "ReconcileChallanInput": {
+        "additionalProperties": false,
+        "properties": {
+          "challan_reference": {
+            "title": "Challan Reference",
+            "type": "string"
+          },
+          "delivery_id": {
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "delivery_is_final": {
+            "title": "Delivery Is Final",
+            "type": "boolean"
+          },
+          "invoice_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Reference"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReconcileLineInput"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "purchase_order_id": {
+            "title": "Purchase Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchase_order_id",
+          "delivery_id",
+          "challan_reference",
+          "delivery_is_final",
+          "lines"
+        ],
+        "title": "ReconcileChallanInput",
+        "type": "object"
+      },
+      "ReconcileChallanOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "can_propose_credit_note_request": {
+            "title": "Can Propose Credit Note Request",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReconcileLineOutput"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "owner_review_required": {
+            "title": "Owner Review Required",
+            "type": "boolean"
+          },
+          "reconciliation_id": {
+            "title": "Reconciliation Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "matched",
+              "discrepancy",
+              "partial_delivery",
+              "needs_confirmation",
+              "blocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reconciliation_id",
+          "lines",
+          "owner_review_required",
+          "can_propose_credit_note_request"
+        ],
+        "title": "ReconcileChallanOutput",
+        "type": "object"
+      },
+      "ReconcileLineInput": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Evidence Confidence",
+            "type": "number"
+          },
+          "human_confirmed": {
+            "title": "Human Confirmed",
+            "type": "boolean"
+          },
+          "invoice_gst_rate_bps": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Gst Rate Bps"
+          },
+          "invoice_unit_rate_paise": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Unit Rate Paise"
+          },
+          "loose_base_qty": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Loose Base Qty",
+            "type": "number"
+          },
+          "pack_count": {
+            "minimum": 0.0,
+            "title": "Pack Count",
+            "type": "number"
+          },
+          "po_line_id": {
+            "title": "Po Line Id",
+            "type": "string"
+          },
+          "received_pack_id": {
+            "title": "Received Pack Id",
+            "type": "string"
+          },
+          "source_line_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Line Text"
+          }
+        },
+        "required": [
+          "po_line_id",
+          "received_pack_id",
+          "pack_count",
+          "evidence_confidence",
+          "human_confirmed"
+        ],
+        "title": "ReconcileLineInput",
+        "type": "object"
+      },
+      "ReconcileLineOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "cumulative_received_qty": {
+            "title": "Cumulative Received Qty",
+            "type": "number"
+          },
+          "current_delivery_qty": {
+            "title": "Current Delivery Qty",
+            "type": "number"
+          },
+          "ordered_base_qty": {
+            "title": "Ordered Base Qty",
+            "type": "number"
+          },
+          "po_line_id": {
+            "title": "Po Line Id",
+            "type": "string"
+          },
+          "price_variance_paise": {
+            "title": "Price Variance Paise",
+            "type": "integer"
+          },
+          "quantity_variance": {
+            "title": "Quantity Variance",
+            "type": "number"
+          },
+          "remaining_qty": {
+            "title": "Remaining Qty",
+            "type": "number"
+          },
+          "variance_type": {
+            "items": {
+              "enum": [
+                "short",
+                "excess",
+                "price_mismatch",
+                "gst_mismatch",
+                "unit_mismatch",
+                "unconfirmed"
+              ],
+              "type": "string"
+            },
+            "title": "Variance Type",
+            "type": "array"
+          }
+        },
+        "required": [
+          "po_line_id",
+          "ordered_base_qty",
+          "current_delivery_qty",
+          "cumulative_received_qty",
+          "remaining_qty",
+          "quantity_variance",
+          "price_variance_paise",
+          "variance_type"
+        ],
+        "title": "ReconcileLineOutput",
+        "type": "object"
+      },
+      "RequestedQuantity": {
+        "additionalProperties": false,
+        "properties": {
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "l",
+              "each",
+              "bundle",
+              "dozen",
+              "pack"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "exclusiveMinimum": 0.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ],
+        "title": "RequestedQuantity",
+        "type": "object"
+      },
+      "ResolveSkuAliasApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/ResolveSkuAliasInput"
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "payload"
+        ],
+        "title": "ResolveSkuAliasApiRequest",
+        "type": "object"
+      },
+      "ResolveSkuAliasInput": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Category"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "hi_en",
+              "bn_en",
+              "mixed"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "pack_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Hint"
+          },
+          "query_text": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Query Text",
+            "type": "string"
+          },
+          "requested_quantity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestedQuantity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "query_text",
+          "language"
+        ],
+        "title": "ResolveSkuAliasInput",
+        "type": "object"
+      },
+      "ResolveSkuAliasOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/SkuCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "clarification_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarification Question"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelectedSkuPack"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "resolved",
+              "ambiguous_sku",
+              "ambiguous_pack",
+              "not_found",
+              "invalid_quantity"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "selected",
+          "candidates",
+          "clarification_question"
+        ],
+        "title": "ResolveSkuAliasOutput",
+        "type": "object"
+      },
+      "SelectedSkuPack": {
+        "additionalProperties": false,
+        "properties": {
+          "base_unit": {
+            "title": "Base Unit",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "sku_id": {
+            "title": "Sku Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku_id",
+          "pack_id",
+          "display_name",
+          "base_unit"
+        ],
+        "title": "SelectedSkuPack",
+        "type": "object"
+      },
+      "SimulateDishMarginApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ingredient_costs_paise_per_base_unit": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Ingredient Costs Paise Per Base Unit",
+            "type": "object"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/SimulateDishMarginInput"
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "ingredient_costs_paise_per_base_unit",
+          "payload"
+        ],
+        "title": "SimulateDishMarginApiRequest",
+        "type": "object"
+      },
+      "SimulateDishMarginInput": {
+        "additionalProperties": false,
+        "properties": {
+          "discount_paise": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Discount Paise",
+            "type": "integer"
+          },
+          "dish_name": {
+            "title": "Dish Name",
+            "type": "string"
+          },
+          "food_cost_target_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Cost Target Pct"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/DishIngredientInput"
+            },
+            "minItems": 1,
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "menu_price_includes_tax": {
+            "title": "Menu Price Includes Tax",
+            "type": "boolean"
+          },
+          "menu_price_paise": {
+            "minimum": 0.0,
+            "title": "Menu Price Paise",
+            "type": "integer"
+          },
+          "output_tax_rate_bps": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Output Tax Rate Bps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dish_name",
+          "menu_price_paise",
+          "menu_price_includes_tax",
+          "ingredients"
+        ],
+        "title": "SimulateDishMarginInput",
+        "type": "object"
+      },
+      "SimulateDishMarginOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/DishMarginBreakdownLine"
+            },
+            "title": "Breakdown",
+            "type": "array"
+          },
+          "dish_name": {
+            "title": "Dish Name",
+            "type": "string"
+          },
+          "food_cost_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Cost Pct"
+          },
+          "ingredient_cost_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingredient Cost Paise"
+          },
+          "ingredient_gross_profit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingredient Gross Profit Paise"
+          },
+          "net_selling_price_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Selling Price Paise"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "missing_cost",
+              "invalid_unit"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "dish_name",
+          "ingredient_cost_paise",
+          "net_selling_price_paise",
+          "food_cost_pct",
+          "ingredient_gross_profit_paise",
+          "breakdown"
+        ],
+        "title": "SimulateDishMarginOutput",
+        "type": "object"
+      },
+      "SkuCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "match_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Match Score",
+            "type": "number"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "pack_label": {
+            "title": "Pack Label",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sku_id": {
+            "title": "Sku Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku_id",
+          "pack_id",
+          "display_name",
+          "pack_label",
+          "match_score"
+        ],
+        "title": "SkuCandidate",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VendorOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "basket": {
+            "$ref": "#/components/schemas/OfferBasket"
+          },
+          "covers_all_items": {
+            "title": "Covers All Items",
+            "type": "boolean"
+          },
+          "is_stale": {
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/OfferLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "price_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Observed At"
+          },
+          "vendor_id": {
+            "title": "Vendor Id",
+            "type": "string"
+          },
+          "vendor_name": {
+            "title": "Vendor Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor_id",
+          "vendor_name",
+          "is_stale",
+          "covers_all_items",
+          "lines",
+          "basket"
+        ],
+        "title": "VendorOffer",
+        "type": "object"
+      },
+      "WebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "duplicate": {
+            "default": false,
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "status": {
+            "default": "processed",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "WebhookResponse",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Zero-dashboard Telegram procurement and delivery-challan reconciliation desk. No vendor is contacted automatically; money is computed deterministically.",
+    "title": "parchi API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/exports/monthly": {
+      "post": {
+        "operationId": "monthly_export_api_v1_exports_monthly_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonthlyExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyExportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Monthly Export"
+      }
+    },
+    "/api/v1/tools/draft_vendor_message": {
+      "post": {
+        "operationId": "tool_draft_vendor_message_api_v1_tools_draft_vendor_message_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftVendorMessageApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftVendorMessageOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tool Draft Vendor Message"
+      }
+    },
+    "/api/v1/tools/get_vendor_offers": {
+      "post": {
+        "operationId": "tool_get_vendor_offers_api_v1_tools_get_vendor_offers_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetVendorOffersApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVendorOffersOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tool Get Vendor Offers"
+      }
+    },
+    "/api/v1/tools/reconcile_challan": {
+      "post": {
+        "operationId": "tool_reconcile_challan_api_v1_tools_reconcile_challan_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileChallanApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconcileChallanOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tool Reconcile Challan"
+      }
+    },
+    "/api/v1/tools/resolve_sku_alias": {
+      "post": {
+        "operationId": "tool_resolve_sku_alias_api_v1_tools_resolve_sku_alias_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveSkuAliasApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveSkuAliasOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tool Resolve Sku Alias"
+      }
+    },
+    "/api/v1/tools/simulate_dish_margin": {
+      "post": {
+        "operationId": "tool_simulate_dish_margin_api_v1_tools_simulate_dish_margin_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateDishMarginApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateDishMarginOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tool Simulate Dish Margin"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/telegram/webhook": {
+      "post": {
+        "operationId": "telegram_webhook_telegram_webhook_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-telegram-bot-api-secret-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Bot-Api-Secret-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Telegram Webhook"
+      }
+    }
+  }
+}

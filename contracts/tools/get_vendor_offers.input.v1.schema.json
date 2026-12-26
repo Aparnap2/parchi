@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "OfferRequestItem": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_pack_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allowed Pack Ids"
+        },
+        "base_unit": {
+          "title": "Base Unit",
+          "type": "string"
+        },
+        "requested_base_qty": {
+          "exclusiveMinimum": 0,
+          "title": "Requested Base Qty",
+          "type": "number"
+        },
+        "sku_id": {
+          "title": "Sku Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku_id",
+        "requested_base_qty",
+        "base_unit"
+      ],
+      "title": "OfferRequestItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "basket_mode": {
+      "default": "same_vendor",
+      "enum": [
+        "same_vendor",
+        "allow_split"
+      ],
+      "title": "Basket Mode",
+      "type": "string"
+    },
+    "delivery_date": {
+      "format": "date",
+      "title": "Delivery Date",
+      "type": "string"
+    },
+    "delivery_slot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Delivery Slot"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/OfferRequestItem"
+      },
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    },
+    "outlet_id": {
+      "title": "Outlet Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "outlet_id",
+    "delivery_date",
+    "items"
+  ],
+  "title": "GetVendorOffersInput",
+  "type": "object"
+}

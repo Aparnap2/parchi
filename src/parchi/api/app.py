@@ -15,9 +15,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
 from parchi import __version__
+from parchi.bot.media import TelegramMediaLoader
 from parchi.bot.orchestrator import MediaLoader, process_update
-from parchi.config import Settings, get_settings, resolve_path
+from parchi.config import Settings, get_settings, get_tax_registry, get_units_registry, resolve_path
 from parchi.db.base import create_db_engine, org_session
+from parchi.db.models import ChallanReconciliation, Outlet, PurchaseOrder
 from parchi.errors import (
     AuthorizationError,
     ConflictError,
@@ -28,9 +30,27 @@ from parchi.errors import (
 )
 from parchi.providers.factory import ProviderBundle, build_providers
 from parchi.services import exports
-from parchi.services.auth import resolve_actor
+from parchi.services.auth import Actor, resolve_actor
+from parchi.services.catalog import load_rate_cards, load_sku_catalog
 from parchi.services.outbox import MessageSender, RecordingMessageSender, default_sender
 from parchi.storage.local import DocumentStorage, default_storage
+from parchi.tools.draft_vendor_message import VendorMessageEntity, draft_vendor_message
+from parchi.tools.get_vendor_offers import get_vendor_offers
+from parchi.tools.reconcile_challan import ReconciliationContext, reconcile_challan
+from parchi.tools.resolve_sku_alias import resolve_sku_alias
+from parchi.tools.schemas import (
+    DraftVendorMessageInput,
+    DraftVendorMessageOutput,
+    GetVendorOffersInput,
+    GetVendorOffersOutput,
+    ReconcileChallanInput,
+    ReconcileChallanOutput,
+    ResolveSkuAliasInput,
+    ResolveSkuAliasOutput,
+    SimulateDishMarginInput,
+    SimulateDishMarginOutput,
+)
+from parchi.tools.simulate_dish_margin import simulate_dish_margin
 
 
 class HealthResponse(BaseModel):
@@ -74,6 +94,37 @@ class ErrorResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     error: str
     code: str
+
+
+class ResolveSkuAliasApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    telegram_user_id: int = Field(gt=0)
+    payload: ResolveSkuAliasInput
+
+
+class GetVendorOffersApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    telegram_user_id: int = Field(gt=0)
+    payload: GetVendorOffersInput
+
+
+class SimulateDishMarginApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    telegram_user_id: int = Field(gt=0)
+    ingredient_costs_paise_per_base_unit: dict[str, int]
+    payload: SimulateDishMarginInput
+
+
+class ReconcileChallanApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    telegram_user_id: int = Field(gt=0)
+    payload: ReconcileChallanInput
+
+
+class DraftVendorMessageApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    telegram_user_id: int = Field(gt=0)
+    payload: DraftVendorMessageInput
 
 
 def _error(status_code: int, exc: ParchiError) -> JSONResponse:
@@ -140,6 +191,25 @@ def create_app(
             app.state.storage = default_storage(cfg)
         return cast(DocumentStorage, app.state.storage)
 
+    def get_media_loader() -> MediaLoader | None:
+        if app.state.media_loader is None and cfg.telegram_bot_token:
+            loader = TelegramMediaLoader(
+                cfg.telegram_bot_token,
+                base_url=cfg.telegram_api_base_url,
+            )
+            app.state.media_loader = lambda event: (
+                loader.download(event.file_id) if event.file_id else b""
+            )
+        return cast(MediaLoader | None, app.state.media_loader)
+
+    def authorize_internal(api_key: str | None, telegram_user_id: int) -> Actor:
+        expected = cfg.telegram_webhook_secret
+        if not expected:
+            raise ParchiError("Internal API key is not configured")
+        if not hmac.compare_digest(api_key or "", expected):
+            raise AuthorizationError("Invalid internal API key")
+        return resolve_actor(get_engine(), telegram_user_id)
+
     @app.exception_handler(ParchiError)
     async def parchi_error_handler(_request: Request, exc: ParchiError) -> JSONResponse:
         return _error(_status_for(exc), exc)
@@ -187,7 +257,7 @@ def create_app(
             sender=get_sender(),
             storage=get_storage(),
             settings=cfg,
-            media_loader=app.state.media_loader,
+            media_loader=get_media_loader(),
         )
         return WebhookResponse(ok=result.accepted, duplicate=result.duplicate, status=result.status)
 
@@ -226,6 +296,209 @@ def create_app(
                 for job in jobs
             ]
         return MonthlyExportResponse(jobs=response)
+
+    @app.post(
+        "/api/v1/tools/resolve_sku_alias",
+        response_model=ResolveSkuAliasOutput,
+        responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    def tool_resolve_sku_alias(
+        body: ResolveSkuAliasApiRequest,
+        x_internal_api_key: str | None = Header(default=None),
+    ) -> ResolveSkuAliasOutput | JSONResponse:
+        if not cfg.telegram_webhook_secret:
+            return _error(503, ParchiError("Internal API key is not configured"))
+        if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
+            return _error(401, AuthorizationError("Invalid internal API key"))
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        with org_session(get_engine(), str(actor.organization_id)) as session:
+            catalog = load_sku_catalog(session, actor.organization_id)
+            return resolve_sku_alias(body.payload, catalog, units_registry=get_units_registry())
+
+    @app.post(
+        "/api/v1/tools/get_vendor_offers",
+        response_model=GetVendorOffersOutput,
+        responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    def tool_get_vendor_offers(
+        body: GetVendorOffersApiRequest,
+        x_internal_api_key: str | None = Header(default=None),
+    ) -> GetVendorOffersOutput | JSONResponse:
+        if not cfg.telegram_webhook_secret:
+            return _error(503, ParchiError("Internal API key is not configured"))
+        if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
+            return _error(401, AuthorizationError("Invalid internal API key"))
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        with org_session(get_engine(), str(actor.organization_id)) as session:
+            outlet_uuid = uuid.UUID(body.payload.outlet_id)
+            outlet = session.get(Outlet, outlet_uuid)
+            if outlet is None or outlet.organization_id != actor.organization_id:
+                raise NotFoundError("Outlet not found")
+            cards = load_rate_cards(session, actor.organization_id)
+            return get_vendor_offers(
+                body.payload,
+                cards,
+                outlet_state_code=outlet.state_code,
+                tax_registry=get_tax_registry(),
+                units_registry=get_units_registry(),
+            )
+
+    @app.post(
+        "/api/v1/tools/simulate_dish_margin",
+        response_model=SimulateDishMarginOutput,
+        responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    def tool_simulate_dish_margin(
+        body: SimulateDishMarginApiRequest,
+        x_internal_api_key: str | None = Header(default=None),
+    ) -> SimulateDishMarginOutput | JSONResponse:
+        if not cfg.telegram_webhook_secret:
+            return _error(503, ParchiError("Internal API key is not configured"))
+        if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
+            return _error(401, AuthorizationError("Invalid internal API key"))
+        authorize_internal(x_internal_api_key, body.telegram_user_id)
+        return simulate_dish_margin(
+            body.payload,
+            body.ingredient_costs_paise_per_base_unit,
+            units_registry=get_units_registry(),
+            tax_registry=get_tax_registry(),
+        )
+
+    @app.post(
+        "/api/v1/tools/reconcile_challan",
+        response_model=ReconcileChallanOutput,
+        responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    def tool_reconcile_challan(
+        body: ReconcileChallanApiRequest,
+        x_internal_api_key: str | None = Header(default=None),
+    ) -> ReconcileChallanOutput | JSONResponse:
+        if not cfg.telegram_webhook_secret:
+            return _error(503, ParchiError("Internal API key is not configured"))
+        if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
+            return _error(401, AuthorizationError("Invalid internal API key"))
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        from decimal import Decimal
+
+        from sqlalchemy import select
+
+        from parchi.db.models import PurchaseOrderLine, Sku, SkuPack
+        from parchi.domain.records import PoLineRecord
+        from parchi.services.challans import _po_received_context
+
+        with org_session(get_engine(), str(actor.organization_id)) as session:
+            po_id = uuid.UUID(body.payload.purchase_order_id)
+            delivery_id = uuid.UUID(body.payload.delivery_id)
+            po = session.get(PurchaseOrder, po_id)
+            if po is None or po.organization_id != actor.organization_id:
+                raise NotFoundError("Purchase order not found")
+            po_lines = list(
+                session.execute(
+                    select(PurchaseOrderLine).where(PurchaseOrderLine.purchase_order_id == po.id)
+                )
+                .scalars()
+                .all()
+            )
+            previous, packs = _po_received_context(session, po, delivery_id)
+            records: list[PoLineRecord] = []
+            for line in po_lines:
+                pack = session.get(SkuPack, line.pack_id)
+                sku = session.get(Sku, line.sku_id)
+                records.append(
+                    PoLineRecord(
+                        id=str(line.id),
+                        sku_id=str(line.sku_id),
+                        pack_id=str(line.pack_id),
+                        sku_name=sku.canonical_name if sku else "",
+                        pack_label=pack.pack_label if pack else "",
+                        pack_base_quantity=Decimal(pack.base_quantity) if pack else Decimal(0),
+                        pack_base_unit=pack.base_unit if pack else "",
+                        ordered_pack_count=line.ordered_pack_count,
+                        ordered_base_qty=Decimal(line.ordered_base_qty),
+                        ordered_rate_paise=line.unit_rate_paise,
+                        gst_rate_bps=line.gst_rate_bps,
+                        itc_status=line.itc_status,
+                    )
+                )
+            context = ReconciliationContext(
+                po_lines=tuple(records),
+                received_packs=packs,
+                previous_received=previous,
+            )
+            return reconcile_challan(
+                body.payload,
+                context,
+                reconciliation_id=str(uuid.uuid4()),
+                units_registry=get_units_registry(),
+            )
+
+    @app.post(
+        "/api/v1/tools/draft_vendor_message",
+        response_model=DraftVendorMessageOutput,
+        responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    def tool_draft_vendor_message(
+        body: DraftVendorMessageApiRequest,
+        x_internal_api_key: str | None = Header(default=None),
+    ) -> DraftVendorMessageOutput | JSONResponse:
+        if not cfg.telegram_webhook_secret:
+            return _error(503, ParchiError("Internal API key is not configured"))
+        if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
+            return _error(401, AuthorizationError("Invalid internal API key"))
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        from parchi.db.models import Vendor
+        from parchi.tools.draft_vendor_message import VendorMessageLine
+
+        with org_session(get_engine(), str(actor.organization_id)) as session:
+            entity_id = uuid.UUID(body.payload.entity_id)
+            if body.payload.purpose == "purchase_order":
+                po = session.get(PurchaseOrder, entity_id)
+                if po is None or po.organization_id != actor.organization_id:
+                    raise NotFoundError("Purchase order not found")
+                outlet = session.get(Outlet, po.outlet_id)
+                vendor = session.get(Vendor, po.vendor_id)
+                entity = VendorMessageEntity(
+                    entity_id=str(po.id),
+                    purpose="purchase_order",
+                    state=po.state,
+                    version=po.version,
+                    approved_version=po.approved_version,
+                    approval_actor_role="owner" if po.approved_by else None,
+                    vendor_name=vendor.vendor_name if vendor else "",
+                    outlet_name=outlet.name if outlet else "",
+                    reference=po.po_number,
+                    delivery_date=po.delivery_date.isoformat(),
+                    delivery_slot=po.delivery_slot,
+                    lines=(VendorMessageLine(item_name="Order lines", quantity_text="see PO"),),
+                    total_paise=po.gross_cash_paise,
+                )
+            else:
+                recon = session.get(ChallanReconciliation, entity_id)
+                if recon is None or recon.organization_id != actor.organization_id:
+                    raise NotFoundError("Reconciliation not found")
+                po = session.get(PurchaseOrder, recon.purchase_order_id)
+                outlet = session.get(Outlet, po.outlet_id) if po else None
+                vendor = session.get(Vendor, po.vendor_id) if po else None
+                entity = VendorMessageEntity(
+                    entity_id=str(recon.id),
+                    purpose="short_supply_credit_note",
+                    state=recon.owner_review_status,
+                    version=recon.version,
+                    approved_version=recon.version
+                    if recon.owner_review_status == "CREDIT_NOTE_DRAFT_APPROVED"
+                    else None,
+                    approval_actor_role="owner"
+                    if recon.owner_review_status == "CREDIT_NOTE_DRAFT_APPROVED"
+                    else None,
+                    vendor_name=vendor.vendor_name if vendor else "",
+                    outlet_name=outlet.name if outlet else "",
+                    reference=f"CN-DRAFT-{str(recon.id).split('-')[0].upper()}",
+                    delivery_date=None,
+                    delivery_slot=None,
+                    lines=(),
+                    total_paise=recon.total_shortage_paise + recon.total_price_variance_paise,
+                )
+            return draft_vendor_message(body.payload, entity, draft_id=str(uuid.uuid4()))
 
     return app
 

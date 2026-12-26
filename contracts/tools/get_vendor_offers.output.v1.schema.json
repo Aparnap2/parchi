@@ -1,0 +1,198 @@
+{
+  "$defs": {
+    "OfferBasket": {
+      "additionalProperties": false,
+      "properties": {
+        "delivery_fee_paise": {
+          "title": "Delivery Fee Paise",
+          "type": "integer"
+        },
+        "economic_landed_cost_paise": {
+          "title": "Economic Landed Cost Paise",
+          "type": "integer"
+        },
+        "gross_cash_cost_paise": {
+          "title": "Gross Cash Cost Paise",
+          "type": "integer"
+        },
+        "gst_total_paise": {
+          "title": "Gst Total Paise",
+          "type": "integer"
+        },
+        "minimum_order_met": {
+          "title": "Minimum Order Met",
+          "type": "boolean"
+        },
+        "minimum_order_shortfall_paise": {
+          "minimum": 0,
+          "title": "Minimum Order Shortfall Paise",
+          "type": "integer"
+        },
+        "recoverable_tax_paise": {
+          "title": "Recoverable Tax Paise",
+          "type": "integer"
+        },
+        "taxable_total_paise": {
+          "title": "Taxable Total Paise",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "taxable_total_paise",
+        "gst_total_paise",
+        "recoverable_tax_paise",
+        "gross_cash_cost_paise",
+        "economic_landed_cost_paise",
+        "delivery_fee_paise",
+        "minimum_order_met",
+        "minimum_order_shortfall_paise"
+      ],
+      "title": "OfferBasket",
+      "type": "object"
+    },
+    "OfferLine": {
+      "additionalProperties": false,
+      "properties": {
+        "delivered_base_qty": {
+          "title": "Delivered Base Qty",
+          "type": "number"
+        },
+        "gst_rate_bps": {
+          "title": "Gst Rate Bps",
+          "type": "integer"
+        },
+        "itc_status": {
+          "enum": [
+            "eligible",
+            "ineligible",
+            "partial",
+            "unknown"
+          ],
+          "title": "Itc Status",
+          "type": "string"
+        },
+        "pack_count": {
+          "minimum": 1,
+          "title": "Pack Count",
+          "type": "integer"
+        },
+        "pack_id": {
+          "title": "Pack Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "taxable_value_paise": {
+          "title": "Taxable Value Paise",
+          "type": "integer"
+        },
+        "unit_price_paise": {
+          "minimum": 0,
+          "title": "Unit Price Paise",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sku_id",
+        "pack_id",
+        "pack_count",
+        "delivered_base_qty",
+        "unit_price_paise",
+        "taxable_value_paise",
+        "gst_rate_bps",
+        "itc_status"
+      ],
+      "title": "OfferLine",
+      "type": "object"
+    },
+    "VendorOffer": {
+      "additionalProperties": false,
+      "properties": {
+        "basket": {
+          "$ref": "#/$defs/OfferBasket"
+        },
+        "covers_all_items": {
+          "title": "Covers All Items",
+          "type": "boolean"
+        },
+        "is_stale": {
+          "title": "Is Stale",
+          "type": "boolean"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/OfferLine"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "price_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Observed At"
+        },
+        "vendor_id": {
+          "title": "Vendor Id",
+          "type": "string"
+        },
+        "vendor_name": {
+          "title": "Vendor Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor_id",
+        "vendor_name",
+        "is_stale",
+        "covers_all_items",
+        "lines",
+        "basket"
+      ],
+      "title": "VendorOffer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "offers": {
+      "items": {
+        "$ref": "#/$defs/VendorOffer"
+      },
+      "title": "Offers",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "needs_pack_resolution",
+        "no_offers"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "offers",
+    "warnings"
+  ],
+  "title": "GetVendorOffersOutput",
+  "type": "object"
+}

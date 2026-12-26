@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -45,12 +46,15 @@ HELP_TEXT = (
     "parchi — Telegram procurement & delivery-challan desk\n\n"
     "/indent — start a closing indent for this outlet topic\n"
     "/revise <change> — revise the open indent or approved order\n"
+    "/correct <item> <qty> <unit> — manually confirm/correct a challan line\n"
     "/status — show the current indent, PO or reconciliation status\n"
     "/morning_challan — upload a challan photo or PDF\n"
     "/help — show this message\n\n"
     "Deterministic prices, GST, approvals and reconciliation. "
     "No automatic ordering, sending or disputes."
 )
+
+_CORRECT_RE = re.compile(r"(.+?)\s+(\d+(?:\.\d+)?)\s+([a-zA-Z0-9]+)")
 
 
 @dataclass(frozen=True)
@@ -211,6 +215,80 @@ def _text_fixture_key(ctx: _Context, text: str) -> str:
     return f"message:{normalize_text(text)}"
 
 
+def _latest_challan_for_correction(ctx: _Context) -> Challan | None:
+    """Return the latest challan eligible for manual correction in this outlet."""
+    from parchi.db.models import Delivery
+
+    return (
+        ctx.session.execute(
+            select(Challan)
+            .join(Delivery, Delivery.id == Challan.delivery_id)
+            .join(PurchaseOrder, PurchaseOrder.id == Delivery.purchase_order_id)
+            .where(
+                Challan.organization_id == ctx.actor.organization_id,
+                PurchaseOrder.outlet_id == ctx.outlet.id,
+                Challan.extraction_status.in_(["EXTRACTED", "NEEDS_CONFIRMATION", "CONFIRMED"]),
+            )
+            .order_by(Challan.created_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+
+
+def _post_reconciliation_follow_up(ctx: _Context, reconciliation: ChallanReconciliation) -> None:
+    """Post summary plus only the action appropriate for the confirmed state."""
+    ctx.reply(challans.format_reconciliation_summary(ctx.session, reconciliation))
+    if reconciliation.state == "DISCREPANCY" and reconciliation.owner_review_status == "PENDING":
+        credit_token = challans.issue_credit_note_token(
+            ctx.session,
+            actor=ctx.actor,
+            reconciliation_id=reconciliation.id,
+        )
+        ctx.reply(
+            "OWNER REVIEW REQUIRED\n\n"
+            "A discrepancy was confirmed. The owner must explicitly approve any "
+            "short-supply credit-note DRAFT. No claim or credit note is issued or sent "
+            "automatically.",
+            keyboard=[
+                [
+                    {
+                        "text": "Approve Credit-Note Draft",
+                        "callback_data": credit_token.callback_data,
+                    }
+                ]
+            ],
+        )
+    elif reconciliation.state == "NEEDS_CONFIRMATION":
+        ctx.reply(
+            "MANUAL CONFIRMATION REQUIRED\n\n"
+            "One or more ordered items are unconfirmed or low-confidence. "
+            "Use /correct <item> <qty> <unit> (for example, /correct coriander 0 bundle) "
+            "to confirm actual received quantities. No shortage claim is drafted yet."
+        )
+
+
+def _handle_correct(ctx: _Context, rest: str) -> None:
+    match = _CORRECT_RE.fullmatch(rest.strip())
+    if match is None:
+        ctx.reply("Usage: /correct <item> <qty> <unit>, e.g. /correct onion 25 kg")
+        return
+    item_query, qty_text, unit_text = match.groups()
+    challan = _latest_challan_for_correction(ctx)
+    if challan is None:
+        ctx.reply("No extracted challan is waiting for manual correction in this outlet.")
+        return
+    result = challans.apply_manual_correction(
+        ctx.session,
+        actor=ctx.actor,
+        challan_id=challan.id,
+        query=item_query,
+        quantity_text=qty_text,
+        unit_text=unit_text,
+    )
+    _post_reconciliation_follow_up(ctx, result.reconciliation)
+
+
 def _handle_command(ctx: _Context, text: str) -> None:
     parts = text.strip().split(maxsplit=1)
     command = parts[0].split("@")[0].lower()
@@ -248,6 +326,9 @@ def _handle_command(ctx: _Context, text: str) -> None:
             "I will extract it for staff confirmation before any reconciliation. "
             "No vendor has been contacted."
         )
+        return
+    if command == "/correct":
+        _handle_correct(ctx, rest)
         return
     if command == "/revise":
         if not rest:
@@ -644,27 +725,7 @@ def _handle_callback(ctx: _Context, data: str) -> None:
             challan_id=challan.id,
             lines=derived,
         )
-        ctx.reply(challans.format_reconciliation_summary(ctx.session, result.reconciliation))
-        if result.reconciliation.owner_review_status == "PENDING":
-            credit_token = challans.issue_credit_note_token(
-                ctx.session,
-                actor=ctx.actor,
-                reconciliation_id=result.reconciliation.id,
-            )
-            ctx.reply(
-                "OWNER REVIEW REQUIRED\n\n"
-                "A discrepancy was confirmed. The owner must explicitly approve any "
-                "short-supply credit-note DRAFT. No claim or credit note is issued or sent "
-                "automatically.",
-                keyboard=[
-                    [
-                        {
-                            "text": "Approve Credit-Note Draft",
-                            "callback_data": credit_token.callback_data,
-                        }
-                    ]
-                ],
-            )
+        _post_reconciliation_follow_up(ctx, result.reconciliation)
         return
 
     if action == "approve_credit_note":
