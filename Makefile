@@ -42,7 +42,8 @@ evidence:
 	uv run python scripts/generate_evidence.py
 
 mocks:
-	uv run python -c "import json; d=json.load(open('mocks/mockoon-environment.json')); assert d['lastMigration']==33 and len(d['routes'])>=3; print('mocks OK')"
+	uv run python -c "import json; d=json.load(open('mocks/mockoon-environment.json')); eps={r['endpoint'] for r in d['routes']}; req={'v2/chat/completions','doc-ai/v1/job/extract','doc-ai/v1/job/:job_id/status','doc-ai/v1/job/:job_id/results','speech-to-text'}; assert d['lastMigration']==33 and req<=eps, eps-req; print('mocks OK:', sorted(eps))"
+	uv run pytest tests/contracts/test_sarvam_adapters.py -q
 
 replay-suite:
 	uv run parchi replay --suite nights_25 --itc-eligible false --report-out var/replay/report.json

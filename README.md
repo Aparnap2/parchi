@@ -149,8 +149,7 @@ Replaceable interfaces (`LanguageModelProvider`, `OcrProvider`, `SpeechToTextPro
 
 > **Honest note on mocks (what they prove — and don't):**
 > - **Hand-authored, not captured from live traffic:** Despite the `mocks/recorded/` folder name, all current JSON fixtures, Mockoon routes, and WireMock mappings are synthetic and written manually — not recorded from live `api.sarvam.ai` responses. A live response shape change will not be caught until a real capture is run.
-> - **Shallow CI checks:** `make mocks` validates Mockoon's JSON structure (`lastMigration == 33`, routes present), and tests check WireMock JSON syntax, but CI does not yet boot Mockoon/WireMock containers (the Mockoon smoke test was executed once locally against all three `Sarvam*` adapters).
-> - **Partial failure coverage:** Mocks currently cover happy path plus `429`, `500`, and `401`. They do **not** yet cover malformed/truncated JSON, read timeouts, `429 → 200` retry recovery, or async OCR jobs stuck in `queued` / failing mid-poll.
+> - **Failure-mode coverage:** Adapter retry/error handling (`429 → 200` backoff recovery, `500` max-3 attempts, `401` fail-fast, read timeouts, malformed JSON, unexpected LLM schema fields, OCR `queued → failed` & stuck timeout, empty STT transcript) is covered offline via `tests/contracts/test_sarvam_adapters.py` (`httpx.MockTransport`), and Mockoon includes `429`, `500`, `401`, `malformed`, and `ocr-failed` scenarios. `make mocks` verifies exact Mockoon route parity + runs those adapter tests; CI does not yet boot Mockoon/WireMock containers.
 > - **Not a proof of AI accuracy:** The 25-night replay validates `parchi`'s deterministic finance, state machine, RBAC, and forced RLS — it does **not** prove real Sarvam-105B prompt quality, Vision OCR accuracy on handwritten mandi slips, Saaras v4 transcription quality, latency, or cost.
 
 ## 7. Local setup

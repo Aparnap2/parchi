@@ -21,7 +21,12 @@
           "latency": 0,
           "statusCode": 200,
           "label": "Success",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
@@ -40,12 +45,57 @@
           "latency": 0,
           "statusCode": 429,
           "label": "Rate limited",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [{"target": "header", "modifier": "x-mock-scenario", "value": "429", "invert": false, "operator": "equals"}],
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-mock-scenario",
+              "value": "429",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": true,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "f8b52c90-1a11-4d40-9001-000000000209",
+          "body": "{truncated json",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Malformed JSON",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-mock-scenario",
+              "value": "malformed",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": true,
           "fallbackTo404": false,
@@ -69,7 +119,12 @@
           "latency": 0,
           "statusCode": 200,
           "label": "Queued",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
@@ -88,12 +143,25 @@
           "latency": 0,
           "statusCode": 500,
           "label": "Server error",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [{"target": "header", "modifier": "x-mock-scenario", "value": "500", "invert": false, "operator": "equals"}],
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-mock-scenario",
+              "value": "500",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": true,
           "fallbackTo404": false,
@@ -117,7 +185,12 @@
           "latency": 0,
           "statusCode": 200,
           "label": "Completed",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
@@ -127,6 +200,38 @@
           "disableTemplating": true,
           "fallbackTo404": false,
           "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "f8b52c90-1a11-4d40-9001-000000000210",
+          "body": "{\"job_id\":\"docjob-mock-1\",\"status\":\"failed\",\"error\":\"unreadable\"}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Failed mid-poll",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-mock-scenario",
+              "value": "ocr-failed",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": true,
+          "fallbackTo404": false,
+          "default": false,
           "crudKey": "id",
           "callbacks": []
         }
@@ -146,7 +251,12 @@
           "latency": 0,
           "statusCode": 200,
           "label": "Results",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
@@ -175,7 +285,12 @@
           "latency": 0,
           "statusCode": 200,
           "label": "Success",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
@@ -194,12 +309,25 @@
           "latency": 0,
           "statusCode": 401,
           "label": "Invalid credentials",
-          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [{"target": "header", "modifier": "x-mock-scenario", "value": "401", "invert": false, "operator": "equals"}],
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-mock-scenario",
+              "value": "401",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": true,
           "fallbackTo404": false,
@@ -212,18 +340,46 @@
     }
   ],
   "rootChildren": [
-    {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000101"},
-    {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000102"},
-    {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000104"},
-    {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000105"},
-    {"type": "route", "uuid": "f8b52c90-1a11-4d40-9001-000000000103"}
+    {
+      "type": "route",
+      "uuid": "f8b52c90-1a11-4d40-9001-000000000101"
+    },
+    {
+      "type": "route",
+      "uuid": "f8b52c90-1a11-4d40-9001-000000000102"
+    },
+    {
+      "type": "route",
+      "uuid": "f8b52c90-1a11-4d40-9001-000000000104"
+    },
+    {
+      "type": "route",
+      "uuid": "f8b52c90-1a11-4d40-9001-000000000105"
+    },
+    {
+      "type": "route",
+      "uuid": "f8b52c90-1a11-4d40-9001-000000000103"
+    }
   ],
   "proxyMode": false,
   "proxyHost": "",
   "proxyRemovePrefix": false,
-  "tlsOptions": {"enabled": false, "type": "CERT", "pfxPath": "", "certPath": "", "keyPath": "", "caPath": "", "passphrase": ""},
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
   "cors": true,
-  "headers": [{"key": "Content-Type", "value": "application/json"}],
+  "headers": [
+    {
+      "key": "Content-Type",
+      "value": "application/json"
+    }
+  ],
   "proxyReqHeaders": [],
   "proxyResHeaders": [],
   "data": [],
