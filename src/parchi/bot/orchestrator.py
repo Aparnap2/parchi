@@ -401,7 +401,11 @@ def _handle_status(ctx: _Context) -> None:
     recons = (
         ctx.session.execute(
             select(ChallanReconciliation)
-            .where(ChallanReconciliation.organization_id == ctx.actor.organization_id)
+            .join(PurchaseOrder, PurchaseOrder.id == ChallanReconciliation.purchase_order_id)
+            .where(
+                ChallanReconciliation.organization_id == ctx.actor.organization_id,
+                PurchaseOrder.outlet_id == ctx.outlet.id,
+            )
             .order_by(ChallanReconciliation.confirmed_at.desc())
             .limit(3)
         )
