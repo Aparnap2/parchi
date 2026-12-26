@@ -1,0 +1,17 @@
+{
+  "night_id": "C08",
+  "kind": "clean",
+  "scenario": "Banglish voice note extracts items",
+  "steps": [
+    {
+      "kind": "telegram_voice",
+      "user_id": 1002,
+      "voice_fixture_key": "c08_banglish_voice",
+      "stt_text_fixture_key": "c08_banglish_voice",
+      "expect_text_contains": "OWNER APPROVAL REQUIRED"
+    }
+  ],
+  "assert_db": {
+    "expected_po_state": "PENDING_OWNER_APPROVAL"
+  }
+}

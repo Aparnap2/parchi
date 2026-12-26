@@ -1,0 +1,26 @@
+{
+  "night_id": "C09",
+  "kind": "clean",
+  "scenario": "Two concurrent outlets without cross-outlet contamination",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "message_thread_id": 10,
+      "text": "25 kg onion, 10 kg potato",
+      "text_fixture_key": "c09_outlet_a",
+      "expect_text_contains": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "message_thread_id": 20,
+      "text": "10 kg chicken",
+      "text_fixture_key": "c09_outlet_b",
+      "expect_text_contains": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "kind": "check_rls_isolation"
+    }
+  ]
+}

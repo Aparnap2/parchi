@@ -1,0 +1,24 @@
+{
+  "night_id": "C12",
+  "kind": "clean",
+  "scenario": "GST-inclusive invoice backs out tax cleanly",
+  "steps": [
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "OIL",
+          "requested_base_qty": 5000,
+          "base_unit": "ml",
+          "pack_label": "5 L jar"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "best_vendor": "Metro Supplies",
+        "expected_gross_paise": 105000,
+        "expected_delivery_fee_paise": 10000
+      }
+    }
+  ]
+}

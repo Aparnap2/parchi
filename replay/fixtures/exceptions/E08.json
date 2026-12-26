@@ -1,0 +1,72 @@
+{
+  "night_id": "E08",
+  "kind": "exception",
+  "scenario": "Challan missing ordered item stays unconfirmed until /correct",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "25 kg piyaj, 10 kg alu, 4 bundle dhaniya",
+      "text_fixture_key": "c01_veg_indent"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1001,
+      "button": "Approve"
+    },
+    {
+      "kind": "telegram_upload",
+      "user_id": 1003,
+      "ocr_fixture_key": "e08_missing_item_ocr",
+      "is_final_delivery": true,
+      "challan_reference": "CH-E08"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1003,
+      "button": "Confirm Extraction",
+      "expect_text_contains": "MANUAL CONFIRMATION REQUIRED",
+      "expect_button_absent": "Approve Credit-Note",
+      "fault": {
+        "critical": true,
+        "description": "E08.1 missing OCR item never silently confirmed as shortage"
+      }
+    },
+    {
+      "kind": "telegram_message",
+      "user_id": 1003,
+      "text": "/correct coriander 0 bundle",
+      "expect_text_contains": "DISCREPANCY",
+      "expect_button_present": "Approve Credit-Note",
+      "fault": {
+        "critical": true,
+        "description": "E08.2 explicit /correct 0 bundle confirms real shortage"
+      }
+    },
+    {
+      "kind": "reconcile_tool",
+      "ordered_pack_id": "p1",
+      "pack_base_quantity": 1000,
+      "ordered_pack_count": 4,
+      "ordered_base_qty": 4000,
+      "delivery_is_final": true,
+      "lines": [],
+      "expected": {
+        "status": "discrepancy",
+        "expect_variance": "short",
+        "expect_can_propose_credit_note": true
+      },
+      "fault": {
+        "critical": true,
+        "description": "E08.3 confirmed omission raises short variance"
+      }
+    },
+    {
+      "kind": "check_rls_isolation",
+      "fault": {
+        "critical": true,
+        "description": "E08.4 cross-tenant isolation enforced"
+      }
+    }
+  ]
+}

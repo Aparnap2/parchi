@@ -1,0 +1,61 @@
+{
+  "night_id": "E04",
+  "kind": "exception",
+  "scenario": "Quantity edited after approval invalidates prior approval",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "25 kg piyaj, 10 kg alu, 4 bundle dhaniya",
+      "text_fixture_key": "c01_veg_indent"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1001,
+      "button": "Approve"
+    },
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "/revise alu 20 kg kar do",
+      "text_fixture_key": "e04_revise_after_approval",
+      "expect_text_contains": "REAPPROVAL REQUIRED",
+      "fault": {
+        "critical": true,
+        "description": "E04.1 post-approval revision forces reapproval"
+      }
+    },
+    {
+      "kind": "draft_blocked_check",
+      "entity_state": "PENDING_OWNER_APPROVAL",
+      "version": 2,
+      "approved_version": 1,
+      "approval_actor_role": "owner",
+      "expected": {
+        "status": "stale_approval"
+      },
+      "fault": {
+        "critical": true,
+        "description": "E04.2 old approval cannot draft revised PO"
+      }
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1003,
+      "button": "Approve New Version",
+      "expect_status": "failed",
+      "fault": {
+        "critical": true,
+        "description": "E04.3 store helper cannot approve revised PO"
+      }
+    },
+    {
+      "kind": "check_unauthorized_actor",
+      "telegram_user_id": 888888,
+      "fault": {
+        "critical": true,
+        "description": "E04.4 non-member rejected"
+      }
+    }
+  ]
+}

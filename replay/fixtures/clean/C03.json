@@ -1,0 +1,23 @@
+{
+  "night_id": "C03",
+  "kind": "clean",
+  "scenario": "Poultry purchase with weight conversion",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "10 kg murga",
+      "text_fixture_key": "c03_poultry_indent",
+      "expect_text_contains": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1001,
+      "button": "Approve",
+      "expect_text_contains": "Coastal Poultry"
+    }
+  ],
+  "assert_db": {
+    "expected_po_state": "RENDERED_FOR_COPY"
+  }
+}

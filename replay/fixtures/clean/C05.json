@@ -1,0 +1,24 @@
+{
+  "night_id": "C05",
+  "kind": "clean",
+  "scenario": "Free-delivery threshold below threshold applies fee",
+  "steps": [
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "PANEER",
+          "requested_base_qty": 2000,
+          "base_unit": "g",
+          "pack_label": "1 kg"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "best_vendor": "Metro Supplies",
+        "expected_delivery_fee_paise": 10000,
+        "expected_gross_paise": 94000
+      }
+    }
+  ]
+}

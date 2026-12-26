@@ -1,0 +1,17 @@
+{
+  "night_id": "C07",
+  "kind": "clean",
+  "scenario": "Hinglish slang resolves canonical SKUs",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "kanda 25 kilo, batata 5 kilo, tamatar 5 kg",
+      "text_fixture_key": "c07_hinglish_slang",
+      "expect_text_contains": "OWNER APPROVAL REQUIRED"
+    }
+  ],
+  "assert_db": {
+    "expected_po_state": "PENDING_OWNER_APPROVAL"
+  }
+}

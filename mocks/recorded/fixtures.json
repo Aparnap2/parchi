@@ -1,0 +1,311 @@
+{
+  "c01_veg_indent": {
+    "intent": {
+      "language": "hi_en",
+      "confidence": 0.96,
+      "items": [
+        {"query": "piyaj", "quantity": 25, "unit": "kg", "raw_text": "25 kg piyaj", "pack_hint": "25 kg"},
+        {"query": "alu", "quantity": 10, "unit": "kg", "raw_text": "10 kg alu", "pack_hint": "1 kg"},
+        {"query": "dhaniya", "quantity": 4, "unit": "bundle", "raw_text": "4 bundle dhaniya", "pack_hint": "bundle"}
+      ],
+      "usage": {"input_tokens": 120, "output_tokens": 60, "latency_ms": 210}
+    }
+  },
+  "c02_dairy_indent": {
+    "intent": {
+      "language": "en",
+      "confidence": 0.97,
+      "items": [
+        {"query": "paneer", "quantity": 5, "unit": "kg", "raw_text": "5 kg paneer", "pack_hint": "5 kg"},
+        {"query": "milk", "quantity": 10, "unit": "l", "raw_text": "10 L milk", "pack_hint": "1 L pouch"}
+      ],
+      "usage": {"input_tokens": 100, "output_tokens": 45, "latency_ms": 180}
+    }
+  },
+  "c03_poultry_indent": {
+    "intent": {
+      "language": "hi_en",
+      "confidence": 0.95,
+      "items": [
+        {"query": "murga", "quantity": 10, "unit": "kg", "raw_text": "10 kg murga", "pack_hint": "10 kg"}
+      ],
+      "usage": {"input_tokens": 90, "output_tokens": 35, "latency_ms": 160}
+    }
+  },
+  "c07_hinglish_slang": {
+    "intent": {
+      "language": "hi_en",
+      "confidence": 0.95,
+      "items": [
+        {"query": "kanda", "quantity": 25, "unit": "kg", "raw_text": "kanda 25 kilo", "pack_hint": "25 kg"},
+        {"query": "batata", "quantity": 5, "unit": "kg", "raw_text": "batata 5 kilo", "pack_hint": "1 kg"},
+        {"query": "tamatar", "quantity": 5, "unit": "kg", "raw_text": "tamatar 5 kg", "pack_hint": "1 kg"}
+      ],
+      "usage": {"input_tokens": 130, "output_tokens": 65, "latency_ms": 220}
+    }
+  },
+  "c08_banglish_voice": {
+    "stt": {
+      "status": "success",
+      "language": "bn_en",
+      "confidence": 0.93,
+      "text": "kal shokale 25 kg piyaj ar 5 kg alu lagbe",
+      "model": "saaras:v4",
+      "usage": {"audio_seconds": 4.2, "latency_ms": 480}
+    },
+    "intent": {
+      "language": "bn_en",
+      "confidence": 0.94,
+      "items": [
+        {"query": "piyaj", "quantity": 25, "unit": "kg", "raw_text": "25 kg piyaj", "pack_hint": "25 kg"},
+        {"query": "alu", "quantity": 5, "unit": "kg", "raw_text": "5 kg alu", "pack_hint": "1 kg"}
+      ],
+      "usage": {"input_tokens": 110, "output_tokens": 50, "latency_ms": 190}
+    }
+  },
+  "c09_outlet_a": {
+    "intent": {
+      "language": "en",
+      "confidence": 0.97,
+      "items": [
+        {"query": "onion", "quantity": 25, "unit": "kg", "raw_text": "25 kg onion", "pack_hint": "25 kg"},
+        {"query": "potato", "quantity": 10, "unit": "kg", "raw_text": "10 kg potato", "pack_hint": "1 kg"}
+      ]
+    }
+  },
+  "c09_outlet_b": {
+    "intent": {
+      "language": "en",
+      "confidence": 0.97,
+      "items": [
+        {"query": "chicken", "quantity": 10, "unit": "kg", "raw_text": "10 kg chicken", "pack_hint": "10 kg"}
+      ]
+    }
+  },
+  "c10_unavailable_sku": {
+    "intent": {
+      "language": "en",
+      "confidence": 0.95,
+      "items": [
+        {"query": "onion", "quantity": 25, "unit": "kg", "raw_text": "25 kg onion", "pack_hint": "25 kg"},
+        {"query": "oil", "quantity": 5, "unit": "l", "raw_text": "5 L oil", "pack_hint": "5 L jar"},
+        {"query": "chicken", "quantity": 10, "unit": "kg", "raw_text": "10 kg chicken", "pack_hint": "10 kg"},
+        {"query": "coriander", "quantity": 2, "unit": "bundle", "raw_text": "2 bundle coriander", "pack_hint": "bundle"}
+      ]
+    }
+  },
+  "c11_split_1": {
+    "ocr": {
+      "job_status": "completed",
+      "provider_job_id": "ocr-c11-1",
+      "normalized": {
+        "items": [
+          {
+            "printed_item_description": "Onion",
+            "quantity": 25,
+            "unit": "kg",
+            "unit_rate": "800.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.98, "quantity": 0.97, "unit": 0.98, "unit_rate": 0.96}
+          }
+        ]
+      },
+      "usage": {"latency_ms": 610}
+    }
+  },
+  "c11_split_2": {
+    "ocr": {
+      "job_status": "completed",
+      "provider_job_id": "ocr-c11-2",
+      "normalized": {
+        "items": [
+          {
+            "printed_item_description": "Potato",
+            "quantity": 10,
+            "unit": "kg",
+            "unit_rate": "28.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.98, "quantity": 0.97, "unit": 0.98, "unit_rate": 0.96}
+          },
+          {
+            "printed_item_description": "Coriander",
+            "quantity": 4,
+            "unit": "bundle",
+            "unit_rate": "15.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.98, "quantity": 0.97, "unit": 0.98, "unit_rate": 0.96}
+          }
+        ]
+      },
+      "usage": {"latency_ms": 590}
+    }
+  },
+  "e01_ambiguous_oil": {
+    "intent": {
+      "language": "hi_en",
+      "confidence": 0.95,
+      "items": [
+        {"query": "refined oil", "quantity": 15, "unit": "l", "raw_text": "15 litre refined oil"}
+      ]
+    }
+  },
+  "e02_blurry_challan": {
+    "ocr": {
+      "job_status": "completed",
+      "provider_job_id": "ocr-e02-1",
+      "normalized": {
+        "items": [
+          {
+            "printed_item_description": "Onion",
+            "quantity": 25,
+            "unit": "kg",
+            "unit_rate": "800.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.96, "quantity": 0.52, "unit": 0.91, "unit_rate": 0.90}
+          },
+          {
+            "printed_item_description": "Potato",
+            "quantity": 10,
+            "unit": "kg",
+            "unit_rate": "28.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.95, "quantity": 0.95, "unit": 0.95, "unit_rate": 0.95}
+          },
+          {
+            "printed_item_description": "Coriander",
+            "quantity": 4,
+            "unit": "bundle",
+            "unit_rate": "15.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.96, "quantity": 0.96, "unit": 0.95, "unit_rate": 0.95}
+          }
+        ]
+      }
+    }
+  },
+  "e04_revise_after_approval": {
+    "intent": {
+      "language": "hi_en",
+      "confidence": 0.96,
+      "items": [
+        {"query": "alu", "quantity": 20, "unit": "kg", "raw_text": "alu 20 kg kar do", "pack_hint": "1 kg"}
+      ]
+    }
+  },
+  "e05_shortage_ocr": {
+    "ocr": {
+      "job_status": "completed",
+      "provider_job_id": "ocr-e05-1",
+      "normalized": {
+        "items": [
+          {
+            "printed_item_description": "Onion",
+            "quantity": 25,
+            "unit": "kg",
+            "unit_rate": "800.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          },
+          {
+            "printed_item_description": "Potato",
+            "quantity": 7,
+            "unit": "kg",
+            "unit_rate": "28.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          },
+          {
+            "printed_item_description": "Coriander",
+            "quantity": 4,
+            "unit": "bundle",
+            "unit_rate": "15.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          }
+        ]
+      }
+    }
+  },
+  "e08_missing_item_ocr": {
+    "ocr": {
+      "job_status": "completed",
+      "provider_job_id": "ocr-e08-1",
+      "normalized": {
+        "items": [
+          {
+            "printed_item_description": "Onion",
+            "quantity": 25,
+            "unit": "kg",
+            "unit_rate": "800.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          },
+          {
+            "printed_item_description": "Potato",
+            "quantity": 10,
+            "unit": "kg",
+            "unit_rate": "28.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          }
+        ]
+      }
+    }
+  },
+  "e07_price_mismatch_ocr": {
+    "ocr": {
+      "job_status": "completed",
+      "provider_job_id": "ocr-e07-1",
+      "normalized": {
+        "items": [
+          {
+            "printed_item_description": "Onion",
+            "quantity": 25,
+            "unit": "kg",
+            "unit_rate": "850.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          },
+          {
+            "printed_item_description": "Potato",
+            "quantity": 10,
+            "unit": "kg",
+            "unit_rate": "28.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          },
+          {
+            "printed_item_description": "Coriander",
+            "quantity": 4,
+            "unit": "bundle",
+            "unit_rate": "15.00",
+            "gst_rate": "0",
+            "confidence": {"description": 0.97, "quantity": 0.97, "unit": 0.97, "unit_rate": 0.97}
+          }
+        ]
+      }
+    }
+  },
+  "e10_ambiguous_pack": {
+    "intent": {
+      "language": "en",
+      "confidence": 0.95,
+      "items": [
+        {"query": "paneer", "quantity": 5, "unit": "kg", "raw_text": "5 kg paneer"}
+      ]
+    }
+  },
+  "ocr_failure": {
+    "ocr": {
+      "job_status": "failed",
+      "provider_job_id": "ocr-fail-1",
+      "usage": {"latency_ms": 120}
+    }
+  },
+  "stt_failure": {
+    "stt": {
+      "status": "error",
+      "usage": {"latency_ms": 95}
+    }
+  }
+}

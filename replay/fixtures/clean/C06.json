@@ -1,0 +1,36 @@
+{
+  "night_id": "C06",
+  "kind": "clean",
+  "scenario": "Dish costing exact food-cost output",
+  "steps": [
+    {
+      "kind": "dish_margin",
+      "dish_name": "Paneer Tikka",
+      "menu_price_paise": 30000,
+      "menu_price_includes_tax": true,
+      "output_tax_rate_bps": 500,
+      "discount_paise": 0,
+      "ingredients": [
+        {
+          "sku_code": "PANEER",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "sku_code": "ONION",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ],
+      "costs_paise_per_base_unit": {
+        "PANEER": 42,
+        "ONION": 4
+      },
+      "expected": {
+        "status": "ok",
+        "ingredient_cost_paise": 8600,
+        "net_selling_price_paise": 28571
+      }
+    }
+  ]
+}
