@@ -71,7 +71,11 @@ def test_recorded_provider_missing_fixture_fails_loudly() -> None:
 @pytest.mark.contract
 def test_schemathesis_health_and_openapi_contract() -> None:
     schemathesis.experimental.OPEN_API_3_1.enable()
-    settings = Settings(telegram_webhook_secret="test-secret-key")
+    base = Settings()
+    settings = Settings(
+        telegram_webhook_secret="test-secret-key",
+        database_url=base.test_database_url,
+    )
     app = create_app(settings=settings)
     schema = schemathesis.from_dict(app.openapi())
     endpoint = schema["/health"]["GET"]
@@ -82,3 +86,19 @@ def test_schemathesis_health_and_openapi_contract() -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["service"] == "parchi"
+    assert body["database"] is True
+
+
+@pytest.mark.contract
+def test_health_returns_503_when_database_unreachable() -> None:
+    class _BrokenEngine:
+        def connect(self) -> None:
+            raise RuntimeError("db down")
+
+    app = create_app(engine=_BrokenEngine())
+    client = TestClient(app)
+    response = client.get("/health")
+    assert response.status_code == 503
+    body = response.json()
+    assert body["status"] == "degraded"
+    assert body["database"] is False
