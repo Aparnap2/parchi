@@ -93,6 +93,27 @@ class ExportPayload:
     row_count: int
 
 
+_CSV_DANGEROUS_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value: Any) -> Any:
+    """Neutralize OWASP CSV formula injection on untrusted text cells."""
+    if not isinstance(value, str):
+        return value
+    if not value:
+        return value
+    if value[0] in _CSV_DANGEROUS_PREFIXES:
+        # Preserve legitimate negative numbers (e.g. "-2.50" quantity/price variance).
+        if value[0] == "-":
+            try:
+                Decimal(value)
+                return value
+            except ArithmeticError:
+                pass
+        return f"'{value}"
+    return value
+
+
 def _inr(paise: int) -> str:
     value = (Decimal(paise) / Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return f"{value:.2f}"
@@ -318,7 +339,7 @@ def export_pos_purchase_import_csv(
             "recoverable_tax_amount": _inr(recoverable),
             "currency": fact.po.currency,
         }
-        writer.writerow([row.get(str(column["field"]), "") for column in columns])
+        writer.writerow([_csv_safe(row.get(str(column["field"]), "")) for column in columns])
         rows += 1
     return ExportPayload(
         filename=f"pos_purchase_import_{period_start.isoformat()}_{period_end.isoformat()}.csv",
@@ -504,23 +525,28 @@ def export_challan_variance_csv(
                 continue
             writer.writerow(
                 [
-                    outlet.name,
-                    vendor.vendor_name,
-                    po.po_number,
-                    challan.challan_reference if challan and challan.challan_reference else "",
-                    delivery.delivery_sequence,
-                    sku.sku_code,
-                    sku.canonical_name,
-                    _qty(Decimal(line.ordered_base_qty)),
-                    _qty(Decimal(line.cumulative_received_qty)),
-                    _qty(Decimal(line.remaining_qty)),
-                    _qty(Decimal(line.quantity_variance)),
-                    _inr(line.ordered_rate_paise),
-                    _inr(line.invoice_rate_paise) if line.invoice_rate_paise is not None else "",
-                    _inr(line.price_variance_paise),
-                    "|".join(line.variance_types),
-                    "CONFIRMED" if line.human_confirmed else "UNCONFIRMED",
-                    recon.owner_review_status,
+                    _csv_safe(cell)
+                    for cell in (
+                        outlet.name,
+                        vendor.vendor_name,
+                        po.po_number,
+                        challan.challan_reference if challan and challan.challan_reference else "",
+                        delivery.delivery_sequence,
+                        sku.sku_code,
+                        sku.canonical_name,
+                        _qty(Decimal(line.ordered_base_qty)),
+                        _qty(Decimal(line.cumulative_received_qty)),
+                        _qty(Decimal(line.remaining_qty)),
+                        _qty(Decimal(line.quantity_variance)),
+                        _inr(line.ordered_rate_paise),
+                        _inr(line.invoice_rate_paise)
+                        if line.invoice_rate_paise is not None
+                        else "",
+                        _inr(line.price_variance_paise),
+                        "|".join(line.variance_types),
+                        "CONFIRMED" if line.human_confirmed else "UNCONFIRMED",
+                        recon.owner_review_status,
+                    )
                 ]
             )
             rows += 1
