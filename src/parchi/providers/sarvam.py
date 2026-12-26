@@ -194,7 +194,6 @@ class SarvamLanguageModelProvider:
     def parse_intent(
         self, *, fixture_key: str, text: str, language: str, revision: bool = False
     ) -> IntentParseResult:
-        self.client.sleeper(0) if False else None
         start = time.monotonic()
         payload = self.client.request(
             "POST",

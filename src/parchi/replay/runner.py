@@ -862,6 +862,7 @@ def run_replay_suite(
                 cfg.sarvam_llm_input_paise_per_1k_tokens > 0
                 or cfg.sarvam_llm_output_paise_per_1k_tokens > 0
             ),
+            mode="dry_run",
         )
         if report_out is not None:
             report_out.parent.mkdir(parents=True, exist_ok=True)

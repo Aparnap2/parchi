@@ -30,7 +30,7 @@ from parchi.errors import (
 )
 from parchi.providers.factory import ProviderBundle, build_providers
 from parchi.services import exports
-from parchi.services.auth import Actor, resolve_actor
+from parchi.services.auth import Actor, require_permission, resolve_actor
 from parchi.services.catalog import load_rate_cards, load_sku_catalog
 from parchi.services.outbox import MessageSender, RecordingMessageSender, default_sender
 from parchi.storage.local import DocumentStorage, default_storage
@@ -132,6 +132,9 @@ def _error(status_code: int, exc: ParchiError) -> JSONResponse:
     return JSONResponse(status_code=status_code, content=payload.model_dump(mode="json"))
 
 
+MAX_WEBHOOK_BODY_BYTES = 2 * 1024 * 1024  # 2 MiB JSON guard
+
+
 def _status_for(exc: ParchiError) -> int:
     if isinstance(exc, ValidationError):
         return 422
@@ -202,13 +205,15 @@ def create_app(
             )
         return cast(MediaLoader | None, app.state.media_loader)
 
-    def authorize_internal(api_key: str | None, telegram_user_id: int) -> Actor:
+    def authorize_internal(api_key: str | None, telegram_user_id: int, permission: str) -> Actor:
         expected = cfg.telegram_webhook_secret
         if not expected:
             raise ParchiError("Internal API key is not configured")
         if not hmac.compare_digest(api_key or "", expected):
             raise AuthorizationError("Invalid internal API key")
-        return resolve_actor(get_engine(), telegram_user_id)
+        actor = resolve_actor(get_engine(), telegram_user_id)
+        require_permission(actor, permission)
+        return actor
 
     @app.exception_handler(ParchiError)
     async def parchi_error_handler(_request: Request, exc: ParchiError) -> JSONResponse:
@@ -244,8 +249,11 @@ def create_app(
         provided = x_telegram_bot_api_secret_token or ""
         if not hmac.compare_digest(provided, expected):
             return _error(401, AuthorizationError("Invalid Telegram webhook secret"))
+        raw_body = await request.body()
+        if len(raw_body) > MAX_WEBHOOK_BODY_BYTES:
+            return _error(413, ValidationError("Webhook payload exceeds maximum allowed size"))
         try:
-            raw = json.loads(await request.body())
+            raw = json.loads(raw_body)
         except (ValueError, json.JSONDecodeError):
             return _error(422, ValidationError("Webhook body must be valid JSON"))
         if not isinstance(raw, dict):
@@ -310,7 +318,7 @@ def create_app(
             return _error(503, ParchiError("Internal API key is not configured"))
         if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
             return _error(401, AuthorizationError("Invalid internal API key"))
-        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id, "submit_indent")
         with org_session(get_engine(), str(actor.organization_id)) as session:
             catalog = load_sku_catalog(session, actor.organization_id)
             return resolve_sku_alias(body.payload, catalog, units_registry=get_units_registry())
@@ -328,7 +336,7 @@ def create_app(
             return _error(503, ParchiError("Internal API key is not configured"))
         if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
             return _error(401, AuthorizationError("Invalid internal API key"))
-        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id, "view_offers")
         with org_session(get_engine(), str(actor.organization_id)) as session:
             outlet_uuid = uuid.UUID(body.payload.outlet_id)
             outlet = session.get(Outlet, outlet_uuid)
@@ -356,7 +364,7 @@ def create_app(
             return _error(503, ParchiError("Internal API key is not configured"))
         if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
             return _error(401, AuthorizationError("Invalid internal API key"))
-        authorize_internal(x_internal_api_key, body.telegram_user_id)
+        authorize_internal(x_internal_api_key, body.telegram_user_id, "view_offers")
         return simulate_dish_margin(
             body.payload,
             body.ingredient_costs_paise_per_base_unit,
@@ -377,7 +385,7 @@ def create_app(
             return _error(503, ParchiError("Internal API key is not configured"))
         if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
             return _error(401, AuthorizationError("Invalid internal API key"))
-        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id, "confirm_delivery")
         from decimal import Decimal
 
         from sqlalchemy import select
@@ -445,7 +453,7 @@ def create_app(
             return _error(503, ParchiError("Internal API key is not configured"))
         if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
             return _error(401, AuthorizationError("Invalid internal API key"))
-        actor = authorize_internal(x_internal_api_key, body.telegram_user_id)
+        actor = authorize_internal(x_internal_api_key, body.telegram_user_id, "view_offers")
         from parchi.db.models import Vendor
         from parchi.tools.draft_vendor_message import VendorMessageLine
 
