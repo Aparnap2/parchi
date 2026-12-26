@@ -1,0 +1,23 @@
+erDiagram
+    ORGANIZATIONS ||--o{ OUTLETS : owns
+    ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERSHIPS : scopes
+    USERS ||--o{ ORGANIZATION_MEMBERSHIPS : joins
+    ORGANIZATIONS ||--o{ SKUS : defines
+    SKUS ||--o{ SKU_PACKS : packs
+    SKUS ||--o{ SKU_ALIASES : aliases
+    ORGANIZATIONS ||--o{ VENDORS : tracks
+    VENDORS ||--o{ VENDOR_RATE_CARDS : quotes
+    VENDOR_RATE_CARDS ||--o{ VENDOR_RATE_CARD_LINES : contains
+    OUTLETS ||--o{ INDENTS : submits
+    INDENTS ||--o{ INDENT_LINES : has
+    OUTLETS ||--o{ PURCHASE_ORDERS : places
+    PURCHASE_ORDERS ||--o{ PURCHASE_ORDER_LINES : orders
+    PURCHASE_ORDERS ||--o{ ORDER_APPROVALS : authorized_by
+    PURCHASE_ORDERS ||--o{ DELIVERIES : receives
+    DELIVERIES ||--o{ CHALLANS : evidenced_by
+    CHALLANS ||--o{ DOCUMENT_AI_JOBS : extracted_by
+    DELIVERIES ||--o{ CHALLAN_RECONCILIATIONS : reconciled_as
+    CHALLAN_RECONCILIATIONS ||--o{ CHALLAN_RECONCILIATION_LINES : details
+    ORGANIZATIONS ||--o{ CALLBACK_TOKENS : protects
+    ORGANIZATIONS ||--o{ OUTBOX_MESSAGES : queues
+    ORGANIZATIONS ||--o{ AUDIT_EVENTS : appends

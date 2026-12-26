@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph Telegram["Telegram (Only UI)"]
+        U["Chef / Helper / Owner / Accountant"]
+    end
+
+    subgraph API["FastAPI App (src/parchi/api)"]
+        WH["POST /telegram/webhook\n(HMAC secret + 2 MiB cap)"]
+        EX["POST /api/v1/exports/monthly"]
+        TL["POST /api/v1/tools/*\n(RBAC per endpoint)"]
+        HL["GET /health"]
+    end
+
+    subgraph Core["Orchestrator & Domain"]
+        OR["bot/orchestrator.py\n(idempotent update claim)"]
+        SV["services/*\n(auth, callbacks, intake, procurement,\napprovals, challans, exports, outbox)"]
+        DM["domain/*\n(paise, Decimal units, GST/ITC,\nlanded cost, PO state machine)"]
+        TM["tools/*\n(5 strict Pydantic contracts)"]
+    end
+
+    subgraph Providers["Replaceable Providers"]
+        REC["RecordedProvider\n(offline tests & replay)"]
+        SRV["Sarvam Adapters\n(105B / Vision / Saaras v4)"]
+        MCK["Mockoon / WireMock"]
+    end
+
+    subgraph DB["PostgreSQL 16 (parchi_app)"]
+        PG["31 tenant tables\nENABLE + FORCE RLS"]
+        AU["audit_events\n(append-only trigger)"]
+        OB["outbox_messages\n(retry + dead-letter)"]
+    end
+
+    U <-->|Updates & inline buttons| WH
+    WH --> OR
+    OR --> SV
+    TL --> SV
+    EX --> SV
+    SV --> TM
+    TM --> DM
+    SV --> Providers
+    SRV -.mock mode.-> MCK
+    SV --> PG
+    SV --> AU
+    SV --> OB
+    OB -->|TelegramHttpSender| U

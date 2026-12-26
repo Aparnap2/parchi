@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> PENDING: enqueue_outbox (unique idempotency_key)
+    PENDING --> SENT: Telegram HTTP 200
+    PENDING --> FAILED: Error / timeout (retry_count += 1)
+    FAILED --> SENT: Retry succeeds
+    FAILED --> FAILED: Retry fails (< 3 attempts)
+    FAILED --> DEAD_LETTER: retry_count == 3 (+ audit_event)
+    SENT --> [*]
+    DEAD_LETTER --> [*]

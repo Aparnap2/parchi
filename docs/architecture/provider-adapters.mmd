@@ -1,0 +1,13 @@
+flowchart LR
+    SVC["Domain Services\n(intake, challans)"]
+    IF["Provider Protocols\nLanguageModelProvider\nOcrProvider\nSpeechToTextProvider"]
+    REC["RecordedProvider\nmocks/recorded/fixtures.json\n(offline CI & replay)"]
+    SRV["SarvamHttpClient\ntimeout + bounded retry\ntyped ProviderError"]
+    LIVE["Sarvam Cloud API\n/v2/chat/completions\n/doc-ai/v1/job/*\n/speech-to-text"]
+    MCK["Mockoon 9.11 / WireMock\n(local contract testing)"]
+
+    SVC --> IF
+    IF --> REC
+    IF --> SRV
+    SRV -.PROVIDER_MODE=live.-> LIVE
+    SRV -.PROVIDER_MODE=mockoon.-> MCK

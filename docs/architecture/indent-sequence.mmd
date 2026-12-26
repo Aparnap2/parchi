@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor Chef
+    participant Bot as FastAPI / Orchestrator
+    participant LLM as Provider (LLM / STT)
+    participant Tools as Deterministic Tools
+    participant DB as PostgreSQL 16 (RLS)
+    actor Owner
+
+    Chef->>Bot: /indent + Hinglish/Banglish text or voice
+    Bot->>DB: claim_telegram_update (UNIQUE bot_id + update_id)
+    Bot->>DB: resolve_actor(telegram_user_id)
+    Bot->>LLM: parse_intent / transcribe (untrusted output)
+    LLM-->>Bot: structured intent JSON (no prices)
+    Bot->>Tools: resolve_sku_alias (pack ambiguity check)
+    alt Ambiguous pack (e.g. 5 L vs 15 L)
+        Bot-->>Chef: Clarification buttons (select_pack)
+        Chef->>Bot: Tap pack button (single-use token)
+    end
+    Bot->>Tools: get_vendor_offers (GST, ITC, MOQ, freight)
+    Bot->>DB: Create PO PENDING_OWNER_APPROVAL + audit_events
+    Bot-->>Owner: Approval card (Approve / Reject / Swap)
+    Owner->>Bot: Tap Approve (version-bound token, FOR UPDATE)
+    Bot->>DB: PO APPROVED -> RENDERED_FOR_COPY + audit
+    Bot-->>Owner: Copy-ready vendor order draft (no auto-send)

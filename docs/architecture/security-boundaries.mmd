@@ -1,0 +1,10 @@
+flowchart TB
+    EXT["Untrusted External Input\n(Telegram JSON, OCR text, LLM output)"]
+    SEC["HTTP Guards\nHMAC Webhook Secret + 2 MiB Cap\nX-Internal-API-Key"]
+    AUTH["Actor Resolution\nparchi_resolve_telegram_actor(bigint)\nSECURITY DEFINER + pinned search_path"]
+    RBAC["RBAC Permission Check\nconfigs/roles.yaml\nOwner / Chef / Helper / Accountant"]
+    TOK["Callback Token Gate\nSHA-256 hash + FOR UPDATE lock\nsingle-use + expiry + version-bound"]
+    RLS["PostgreSQL 16 Forced RLS\nrole: parchi_app (NOSUPERUSER, NOBYPASSRLS)\napp.organization_id transaction-local"]
+    AUD["audit_events\nBEFORE UPDATE/DELETE trigger\nREVOKE UPDATE/DELETE/TRUNCATE"]
+
+    EXT --> SEC --> AUTH --> RBAC --> TOK --> RLS --> AUD
