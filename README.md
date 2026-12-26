@@ -74,17 +74,18 @@ Reproducible offline command:
 parchi replay --suite nights_25 --itc-eligible false
 ```
 
-Fixtures: `replay/fixtures/clean/C01..C15.json` (15 clean nights) and `replay/fixtures/exceptions/E01..E10.json` (10 exception nights, 40 injected faults).
+Fixtures: `replay/fixtures/clean/C01..C15.json` (15 clean nights) and `replay/fixtures/exceptions/E01..E10.json` (10 exception nights, 40 injected fault assertions).
 
-| Metric | Target | Status |
+| Metric | Target | Status (offline synthetic replay, PostgreSQL 16 + RLS) |
 | --- | --- | --- |
-| Landed-cost accuracy (1,000 cases) | 100% (<= ₹0.01) | Pending first reproducible run |
-| Exception recall (40 injected faults) | >= 95% (critical 100%) | Pending first reproducible run |
-| False-alarm rate (clean observations) | <= 3% | Pending first reproducible run |
-| Owner review time (real humans) | Median <= 90s | Pending first reproducible run |
-| Sarvam LLM cost/night (configured pricing) | Median <= ₹2 | Pending first reproducible run |
+| Landed-cost accuracy (1,000 SplitMix64 cases vs independent Decimal oracle) | 100% (<= ₹0.01) | 1,000 / 1,000 passed (measured offline, commit `8424ef6`) |
+| Exception recall (`detected / total_injected_exceptions`) | >= 95% (critical 100%) | 40 / 40 (`1.000`), critical 28 / 28 (synthetic replay) |
+| Precision (`TP / (TP + FP)`) | — | `1.000` (TP=40, FP=0, FN=0) |
+| False-alarm rate (`FP / clean_observations`) | <= 3% | 0 / 24 (`0.0000`) — clean assertion observations, not live line-items |
+| Owner review time (real humans) | Median <= 90s | Pending first reproducible run (`owner_review_status: "not_measured"`) |
+| Sarvam LLM cost/night (configured pricing) | Median <= ₹2 | Pending first reproducible run (`provider_pricing_configured: false`) |
 
-> Live human review times and provider pricing are never fabricated in offline replay reports (`owner_review_status: "not_measured"`, `provider_pricing_configured: false`).
+> **Scope caveat:** Results above are from an offline synthetic replay (`Python 3.12`, PostgreSQL 16 with `parchi_app` forced RLS, recorded Sarvam fixtures). They do **not** represent live restaurant pilot accuracy, real human review time, or live Sarvam API cost.
 
 ## 9. Security and approval model
 

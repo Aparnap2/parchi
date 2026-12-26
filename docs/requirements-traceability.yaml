@@ -1,0 +1,94 @@
+# Requirements Traceability Matrix (ENGINEERING_GUARDRAILS.md)
+# Verified automatically by scripts/check_traceability.py
+requirements:
+  - id: FIN-001
+    description: Exact integer-paise monetary arithmetic and ROUND_HALF_UP rounding
+    implementation:
+      - src/parchi/domain/money.py
+      - src/parchi/domain/tax.py
+    tests:
+      - tests/unit/test_money_units.py
+      - tests/unit/test_tax.py
+      - tests/unit/test_landed_cost_matrix.py
+    severity: critical
+
+  - id: UNIT-001
+    description: Explicit unit conversions and non-silent pack resolution
+    implementation:
+      - src/parchi/domain/units.py
+      - src/parchi/tools/resolve_sku_alias.py
+    tests:
+      - tests/unit/test_sku_resolution.py
+      - tests/unit/test_challan_derivation_and_state.py
+    severity: critical
+
+  - id: GST-001
+    description: Line-specific GST and conservative unknown ITC handling with warning
+    implementation:
+      - src/parchi/domain/tax.py
+      - src/parchi/tools/get_vendor_offers.py
+    tests:
+      - tests/unit/test_vendor_offers.py
+      - tests/unit/test_challan_derivation_and_state.py
+    severity: critical
+
+  - id: REC-001
+    description: Deterministic challan reconciliation; unconfirmed/missing OCR never final
+    implementation:
+      - src/parchi/tools/reconcile_challan.py
+      - src/parchi/services/challans.py
+    tests:
+      - tests/unit/test_reconciliation.py
+      - tests/integration/test_workflows_pg.py
+    severity: critical
+
+  - id: STATE-001
+    description: Explicit PO state machine; post-approval and post-copy revisions void approval
+    implementation:
+      - src/parchi/domain/state.py
+      - src/parchi/services/approvals.py
+    tests:
+      - tests/unit/test_challan_derivation_and_state.py
+      - tests/integration/test_workflows_pg.py
+    severity: critical
+
+  - id: SEC-001
+    description: Server-side Telegram ID authz, forced PostgreSQL RLS, and least-privilege role
+    implementation:
+      - src/parchi/services/auth.py
+      - src/parchi/services/callbacks.py
+      - migrations/versions/0002_rls_and_roles.py
+    tests:
+      - tests/db/test_rls_isolation.py
+      - tests/security/test_security_boundaries.py
+    severity: critical
+
+  - id: TEL-001
+    description: Idempotent Telegram update processing and webhook secret validation
+    implementation:
+      - src/parchi/bot/orchestrator.py
+      - src/parchi/services/idempotency.py
+      - src/parchi/api/app.py
+    tests:
+      - tests/integration/test_workflows_pg.py
+      - tests/security/test_security_boundaries.py
+    severity: critical
+
+  - id: CONTRACT-001
+    description: Frozen OpenAPI and tool JSON Schemas with additionalProperties=false
+    implementation:
+      - src/parchi/tools/schemas.py
+      - scripts/export_openapi.py
+    tests:
+      - tests/contracts/test_contracts_and_mocks.py
+    severity: critical
+
+  - id: REPLAY-001
+    description: 25-night deterministic offline synthetic replay with >=40 injected faults
+    implementation:
+      - src/parchi/replay/runner.py
+      - src/parchi/replay/report.py
+    tests:
+      - replay/fixtures/clean/C01.json
+      - replay/fixtures/exceptions/E01.json
+    severity: high

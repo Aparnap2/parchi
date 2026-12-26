@@ -1,0 +1,15 @@
+# Replace @MAINTAINER with the repository maintainer GitHub handle.
+/src/parchi/domain/                  @MAINTAINER
+/src/parchi/tools/schemas.py         @MAINTAINER
+/src/parchi/db/models.py             @MAINTAINER
+/src/parchi/db/bootstrap.py          @MAINTAINER
+/src/parchi/services/auth.py         @MAINTAINER
+/src/parchi/services/approvals.py    @MAINTAINER
+/src/parchi/services/callbacks.py    @MAINTAINER
+/src/parchi/services/challans.py     @MAINTAINER
+/migrations/                         @MAINTAINER
+/contracts/                          @MAINTAINER
+/.github/workflows/                  @MAINTAINER
+/ENGINEERING_GUARDRAILS.md           @MAINTAINER
+/PRD.md                              @MAINTAINER
+/AGENT_INSTRUCTIONS.md               @MAINTAINER
