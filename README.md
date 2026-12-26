@@ -1,9 +1,118 @@
 # parchi
 
+![parchi social preview](assets/social-preview-1280x640.png)
+
 **parchi — Zero-dashboard Telegram procurement and delivery-challan desk for independent Indian restaurants and cloud kitchens.**
 
-> Implementation in progress. This README is finalised in Task 16. Setup and
-> usage commands are already wired through `parchi --help` and `make verify`.
+Independent kitchens run vendor orders through chats, calls, and handwritten slips. **parchi** brings **restaurant vendor order automation India** straight into your existing group via **Telegram procurement**—with no dashboard, no WhatsApp integration, and no vendor app. Kitchen staff send Hinglish or Banglish text, voice notes, and challan photos; **parchi** normalizes SKUs and packs, calculates exact **landed ingredient cost** across GST, ITC, freight, and minimum-order thresholds, enforces explicit owner approval, and runs deterministic **delivery-challan reconciliation**. This makes **Indian restaurant procurement** auditable, repeatable, and safe to self-host.
 
-See `PRD.md`, `AGENT_INSTRUCTIONS.md`, `IMPLEMENTATION_PLAN.md` and `docs/` for
-the full specification and engineering standards.
+---
+
+## 1. Why parchi exists
+
+Small Indian restaurants and cloud kitchens juggle digital supply platforms alongside local mandi, dairy, and poultry suppliers. Quoted unit prices hide freight fees, free-delivery thresholds, pack-size mismatches, and non-recoverable GST. parchi closes the loop from kitchen demand to reconciled purchase evidence without forcing a dashboard or vendor portal.
+
+## 2. How it works
+
+1. Chef sends an indent in Telegram (text, Hinglish/Banglish, or voice note).
+2. Sarvam adapter interprets intent behind strict Pydantic schemas; deterministic SKU/pack resolution asks for clarification on ambiguity.
+3. Deterministic finance engine compares vendor landed costs (GST, ITC, MOQ, free delivery).
+4. Owner explicitly approves the exact purchase-order version in Telegram.
+5. parchi renders a copy-ready vendor order draft; staff share it outside parchi.
+6. Store helper uploads the morning delivery challan photo/PDF.
+7. Sarvam Vision OCR extracts lines; low-confidence or missing lines stay unconfirmed until staff verify or run `/correct <item> <qty> <unit>`.
+8. Deterministic reconciliation flags shortages, excess, unit/pack mismatches, price variances, and GST mismatches.
+9. Owner approves any short-supply credit-note **draft**; accountant exports POS/accounting CSV and JSON packs.
+
+## 3. Telegram workflow
+
+Commands: `/start`, `/help`, `/indent`, `/revise <change>`, `/correct <item> <qty> <unit>`, `/status`, `/morning_challan`.
+
+All inline buttons use single-use, hashed, version-bound opaque callback tokens (`<= 64` bytes). No automatic vendor sending, ordering, payments, or disputes occur.
+
+## 4. Architecture
+
+- **API / Webhook:** FastAPI (`src/parchi/api/app.py`) with `/health`, `/telegram/webhook`, `/api/v1/exports/monthly`, and internal `/api/v1/tools/*` endpoints.
+- **Bot & Orchestrator:** aiogram 3 wiring (`src/parchi/bot/app.py`) and idempotent update processor (`src/parchi/bot/orchestrator.py`).
+- **Domain Engine:** pure Python integer paise + `Decimal` quantities (`src/parchi/domain/`).
+- **Persistence:** PostgreSQL 16 + SQLAlchemy 2 + Alembic, with `ENABLE` + `FORCE ROW LEVEL SECURITY` on all 31 tenant tables and least-privilege runtime role `parchi_app` (`NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE`).
+
+## 5. Deterministic financial engine
+
+- Integer paise for INR; no binary floating point for money.
+- Explicit unit conversion registry (`configs/units.yaml`) and pack-resolved units.
+- Line-specific GST rates, inclusive/exclusive backing out, CGST/SGST/IGST splits, and ITC eligibility (`eligible`, `ineligible`, `partial`, `unknown`).
+- `configs/tax_profiles.yaml` maps `itc_status` values to recoverability fractions; unknown ITC is never treated as recoverable and emits a warning.
+- Dish food cost kept separate from post-commission contribution.
+
+## 6. Sarvam provider integration
+
+Replaceable interfaces (`LanguageModelProvider`, `OcrProvider`, `SpeechToTextProvider`) wrap `sarvam-105b`, `sarvam-vision-v1`, and `saaras:v4`. Credentials come only from `.env` (`SARVAM_API_KEY`). Tests and `make verify` run offline using recorded fixtures (`mocks/recorded/fixtures.json`), Mockoon (`mocks/mockoon-environment.json`), and WireMock mappings (`mocks/wiremock/mappings/`).
+
+## 7. Local setup
+
+```bash
+cp .env.example .env
+uv sync --extra dev
+docker run -d --name parchi-pg-dev -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=parchi_test -p 127.0.0.1:55432:5432 postgres:16
+uv run python scripts/prepare_test_db.py
+uv run parchi replay --suite nights_25 --itc-eligible false
+make verify
+```
+
+Optional Mockoon mock server:
+
+```bash
+docker run --rm -p 127.0.0.1:3100:3100 -v "$PWD/mocks/mockoon-environment.json:/data/env.json:ro" mockoon/cli:9.11.0 --data /data/env.json --port 3100
+```
+
+## 8. 25-night benchmark
+
+Reproducible offline command:
+
+```bash
+parchi replay --suite nights_25 --itc-eligible false
+```
+
+Fixtures: `replay/fixtures/clean/C01..C15.json` (15 clean nights) and `replay/fixtures/exceptions/E01..E10.json` (10 exception nights, 40 injected faults).
+
+| Metric | Target | Status |
+| --- | --- | --- |
+| Landed-cost accuracy (1,000 cases) | 100% (<= ₹0.01) | Pending first reproducible run |
+| Exception recall (40 injected faults) | >= 95% (critical 100%) | Pending first reproducible run |
+| False-alarm rate (clean observations) | <= 3% | Pending first reproducible run |
+| Owner review time (real humans) | Median <= 90s | Pending first reproducible run |
+| Sarvam LLM cost/night (configured pricing) | Median <= ₹2 | Pending first reproducible run |
+
+> Live human review times and provider pricing are never fabricated in offline replay reports (`owner_review_status: "not_measured"`, `provider_pricing_configured: false`).
+
+## 9. Security and approval model
+
+- Allowlisted Telegram numeric user IDs + organization memberships + RBAC permissions.
+- Single-use, version-bound, hashed callback tokens (`<= 64` bytes).
+- Webhook secret verification via `hmac.compare_digest`.
+- Append-only `audit_events` table enforced by PostgreSQL trigger.
+- Forced RLS on 31 tenant tables; non-owner runtime role `parchi_app`.
+- Semgrep CE custom rules (`security/semgrep/parchi.yml`) and product-scope drift gate (`scripts/check_scope.py`).
+
+## 10. Export formats
+
+Generated via `parchi export` or `POST /api/v1/exports/monthly`:
+- POS purchase import CSV
+- Accounting purchase JSON
+- Challan variance CSV
+- Audit events JSONL
+
+Purchase orders are never exported as invoices, and credit-note drafts are never labeled issued.
+
+## 11. Deployment
+
+See `Dockerfile`, `docker-compose.yml`, and `docs/deployment.md`. Run `parchi migrate` and `parchi serve` behind HTTPS with `TELEGRAM_WEBHOOK_SECRET`, `DATABASE_URL` (`parchi_app`), and `SARVAM_API_KEY` supplied via environment secrets.
+
+## 12. License
+
+MIT License — see [LICENSE](LICENSE).
+
+## 13. Contribution guide
+
+All changes must pass `make verify` (Ruff, mypy strict, scope check, OpenAPI/tool schema drift check, Semgrep CE, security tests, RLS schema gate, pytest unit/integration/contract/db tests, Mockoon validation, and the 25-night offline replay suite). Commit atomically with Conventional Commits and never commit on red.

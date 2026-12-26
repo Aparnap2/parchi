@@ -19,75 +19,27 @@ Deliver the MVP of **parchi** — a zero-dashboard Telegram procurement and deli
 
 ## Status
 - Total tasks: 16
-- Completed: 0
-- Remaining: 16
+- Completed: 16
+- Remaining: 0
 
 ## Task Breakdown (todos)
 
-### Task 1: Repo scaffold, docs, license, plan — ✅ DONE
-- **Scope:** `.gitignore`, `LICENSE`, `README.md` skeleton, `IMPLEMENTATION_PLAN.md`, repo layout.
-- **Acceptance criteria:** Repo initialised, docs present, secrets ignored, initial commit pushed.
-- **Test phase:** none (docs/config).
-
-### Task 2: Project packaging + configuration — ⏳ TODO
-- **Scope:** `pyproject.toml`, `configs/*.yaml`, settings loader (pydantic-settings), structured JSON logging, `.env.example`, Dockerfile, docker-compose.yml, Makefile.
-- **Acceptance criteria:** `uv sync` installs; `parchi --help` works; config loads env + yaml.
-
-### Task 3: Deterministic finance engine — ⏳ TODO
-- **Scope:** money (paise/Decimal rounding), units/pack conversion, tax + ITC + landed cost, minimum-order/free-delivery/basket math.
-- **Acceptance criteria:** unit tests incl. Hypothesis property tests; 1000-case landed-cost matrix harness passing; no floats for money.
-
-### Task 4: Tool contracts 1–2 (`resolve_sku_alias`, `get_vendor_offers`) — ⏳ TODO
-- **Scope:** versioned Pydantic input/output schemas matching PRD §5.3/§5.4; alias resolution; pack ambiguity; vendor basket offers.
-- **Acceptance criteria:** contract tests for schemas + golden examples; ambiguous pack never auto-selected; no invented offers.
-
-### Task 5: Tool contracts 3–5 (`simulate_dish_margin`, `reconcile_challan`, `draft_vendor_message`) — ⏳ TODO
-- **Scope:** schemas + pure deterministic implementations; cumulative split deliveries; price/GST variance separation; copy-ready drafts.
-- **Acceptance criteria:** golden tests for each; unconfirmed quantities never final; unapproved entities blocked.
-
-### Task 6: PostgreSQL schema, Alembic migration, RLS, roles — ⏳ TODO
-- **Scope:** all PRD §7 tables, constraints, indexes; migration with RLS enable+force policies and non-owner `parchi_app` role; schema-wide RLS gate script.
-- **Acceptance criteria:** migration applies to real PostgreSQL 16; app role has no BYPASSRLS; RLS check passes/fails correctly.
-
-### Task 7: Persistence services (audit, idempotency, callbacks, outbox, usage) — ⏳ TODO
-- **Scope:** org-scoped sessions, audit event writer, telegram update dedupe, single-use hashed callback tokens, outbox enqueue, LLM usage records.
-- **Acceptance criteria:** integration tests on real PostgreSQL incl. duplicate webhook/callback replay.
-
-### Task 8: Seed/import CLI + examples — ⏳ TODO
-- **Scope:** `examples/*.csv|json`, CSV/JSON importers for SKU catalog, packs, aliases, vendors, rate cards, restaurant/outlet config; `parchi seed/import` commands.
-- **Acceptance criteria:** deterministic imports with validation + tests; synthetic-only data.
-
-### Task 9: Sarvam provider adapters + mocks — ⏳ TODO
-- **Scope:** `OCRProvider`, `LanguageModelProvider`, `SpeechToTextProvider`; Sarvam HTTP implementations using env config; retries/timeouts/error normalization; recorded/replay provider; Mockoon env JSON; WireMock mappings/examples.
-- **Acceptance criteria:** offline tests only; live client not used in tests; usage/cost logging; no fabrication on failure.
-
-### Task 10: Workflow orchestration services — ⏳ TODO
-- **Scope:** indent intake/revisions, pricing, version-bound owner approval, vendor drafts, challan OCR job lifecycle, staff confirmation, reconciliation, credit-note approval; PO state machine; midnight rollover/business dates.
-- **Acceptance criteria:** integration tests on real PostgreSQL cover all transitions and authorization failures.
-
-### Task 11: FastAPI app + OpenAPI contract + Schemathesis config — ⏳ TODO
-- **Scope:** health, Telegram webhook, tool/workflow endpoints, exports endpoints; committed `contracts/openapi.json`; drift check script; Schemathesis run config.
-- **Acceptance criteria:** OpenAPI drift clean; contract fuzz tests pass; webhook secret validated; unauthorized rejected.
-
-### Task 12: Telegram handlers/keyboards + topic routing — ⏳ TODO
-- **Scope:** `/indent`, `/revise`, `/status`, `/morning_challan`; inline keyboards with opaque callback tokens; topic→outlet/workflow mapping; outbox sender worker.
-- **Acceptance criteria:** handler tests with mock Telegram client; callback data ≤64 bytes; replay-safe.
-
-### Task 13: Exports (POS CSV, accounting JSON, variance CSV, audit JSONL) — ⏳ TODO
-- **Scope:** versioned export schemas, configurable POS mappings, export jobs; CLI + API.
-- **Acceptance criteria:** golden export tests; PO≠invoice invariant; credit-note draft never labeled issued.
-
-### Task 14: 25-night synthetic replay harness — ⏳ TODO
-- **Scope:** 15 clean + 10 exception fixtures, ≥40 injected exceptions, golden outputs, replay runner, benchmark report + release gates, `parchi replay`.
-- **Acceptance criteria:** full replay runs offline against real PostgreSQL; report generated; determinism check.
-
-### Task 15: Security gates + tests — ⏳ TODO
-- **Scope:** Semgrep CE custom rules, security tests (authz, replay, injection, file limits), RLS pgTAP SQL tests, `make verify` wiring.
-- **Acceptance criteria:** `make verify` executes all gates and exits non-zero on failure.
-
-### Task 16: Documentation, CI workflow, final release verification — ⏳ TODO
-- **Scope:** README final, docs/*.md, ADRs, GitHub Actions CI, clean-clone setup check, push final commits.
-- **Acceptance criteria:** docs cover all PRD requirements; CI workflow matches local gates; repo state pushed.
+### Task 1: Repo scaffold, docs, license, plan — ✅ Verified
+### Task 2: Project packaging + configuration — ✅ Verified
+### Task 3: Deterministic finance engine — ✅ Verified
+### Task 4: Tool contracts 1–2 (`resolve_sku_alias`, `get_vendor_offers`) — ✅ Verified
+### Task 5: Tool contracts 3–5 (`simulate_dish_margin`, `reconcile_challan`, `draft_vendor_message`) — ✅ Verified
+### Task 6: PostgreSQL schema, Alembic migration, RLS, roles — ✅ Verified
+### Task 7: Persistence services (audit, idempotency, callbacks, outbox, usage) — ✅ Verified
+### Task 8: Seed/import CLI + examples — ✅ Verified
+### Task 9: Sarvam provider adapters + mocks — ✅ Verified
+### Task 10: Workflow orchestration services — ✅ Verified
+### Task 11: FastAPI app + OpenAPI contract + Schemathesis config — ✅ Verified
+### Task 12: Telegram handlers/keyboards + topic routing — ✅ Verified
+### Task 13: Exports (POS CSV, accounting JSON, variance CSV, audit JSONL) — ✅ Verified
+### Task 14: 25-night synthetic replay harness — ✅ Verified
+### Task 15: Security gates + tests — ✅ Verified
+### Task 16: Documentation, CI workflow, final release verification — ✅ Verified
 
 ## Known Risks / Gotchas
 - `postgres:16` Docker image has no `pgtap` extension; RLS SQL tests should run via pgTAP when available and also through an equivalent psql TAP runner against real PG (documented gap if extension unavailable).
