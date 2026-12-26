@@ -1,0 +1,41 @@
+version: 1
+# PRD §4.2 roles and permissions. Authorization is enforced server-side using
+# the Telegram numeric user ID -> users -> organization_memberships mapping.
+roles:
+  owner:
+    label: Owner/operator
+    permissions:
+      - submit_indent
+      - revise_indent
+      - resolve_clarification
+      - view_offers
+      - approve_po
+      - reject_po
+      - confirm_delivery
+      - correct_ocr_extraction
+      - flag_discrepancy
+      - approve_credit_note
+      - export_purchase_data
+      - mark_shared_externally
+      - vendor_acknowledged
+      - upload_challan
+      - manage_configuration
+  head_chef:
+    label: Head chef
+    permissions:
+      - submit_indent
+      - revise_indent
+      - resolve_clarification
+      - view_offers
+  store_helper:
+    label: Store helper
+    permissions:
+      - confirm_delivery
+      - correct_ocr_extraction
+      - flag_discrepancy
+      - upload_challan
+  accountant:
+    label: Accountant
+    permissions:
+      - view_offers
+      - export_purchase_data

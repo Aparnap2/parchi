@@ -1,0 +1,36 @@
+version: 1
+id: default
+description: Default POS purchase import column mapping (FR-73..FR-77).
+format: csv
+encoding: utf-8
+line_ending: "\n"
+# Ordered columns. `field` refers to the canonical purchase-invoice export
+# record; `header` is the emitted column name. Change headers per POS target.
+columns:
+  - { field: document_date, header: DocumentDate }
+  - { field: document_type, header: DocumentType }
+  - { field: outlet_code, header: OutletCode }
+  - { field: supplier_name, header: SupplierName }
+  - { field: supplier_gstin, header: SupplierGSTIN }
+  - { field: invoice_number, header: InvoiceNo }
+  - { field: invoice_date, header: InvoiceDate }
+  - { field: po_reference, header: POReference }
+  - { field: challan_reference, header: ChallanReference }
+  - { field: item_code, header: ItemCode }
+  - { field: item_name, header: ItemName }
+  - { field: hsn_code, header: HSNCode }
+  - { field: quantity, header: Quantity }
+  - { field: unit, header: Unit }
+  - { field: pack_label, header: PackLabel }
+  - { field: rate, header: Rate }
+  - { field: taxable_value, header: TaxableValue }
+  - { field: cgst_rate, header: CGSTRate }
+  - { field: cgst_amount, header: CGSTAmount }
+  - { field: sgst_rate, header: SGSTRate }
+  - { field: sgst_amount, header: SGSTAmount }
+  - { field: igst_rate, header: IGSTRate }
+  - { field: igst_amount, header: IGSTAmount }
+  - { field: total_amount, header: TotalAmount }
+  - { field: itc_status, header: ITCStatus }
+  - { field: recoverable_tax_amount, header: RecoverableTaxAmount }
+  - { field: currency, header: Currency }

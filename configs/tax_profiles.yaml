@@ -1,0 +1,43 @@
+version: 1
+# CA-configured GST/ITC policy. Input purchase GST rate comes from the SKU
+# master / supplier invoice; this profile determines recoverability policy and
+# the restaurant's own output GST category.
+
+default_profile: restaurant_5_no_itc
+
+itc_recovery_fraction_bps:
+  eligible: 10000   # 100% recoverable
+  ineligible: 0     # 0% recoverable (cost retained in landed cost)
+  partial: 5000     # 50% recoverable unless overridden per profile
+  unknown: 0        # conservative: never assumed recoverable; flagged for review
+
+profiles:
+  restaurant_5_no_itc:
+    description: Restaurant 5% output GST category with no input tax credit.
+    output_gst_rate_bps: 500
+    itc_recovery_fraction_bps:
+      eligible: 10000
+      ineligible: 0
+      partial: 5000
+      unknown: 0
+  restaurant_18_itc:
+    description: Restaurant 18% output GST category with eligible input tax credit.
+    output_gst_rate_bps: 1800
+    itc_recovery_fraction_bps:
+      eligible: 10000
+      ineligible: 0
+      partial: 5000
+      unknown: 0
+  provisional_unknown_itc:
+    description: Provisional profile used when ITC status is not configured.
+    output_gst_rate_bps: 500
+    itc_recovery_fraction_bps:
+      eligible: 10000
+      ineligible: 0
+      partial: 5000
+      unknown: 0
+
+claim_conditions:
+  maximum_shortage_claim_without_owner_review: 0   # every claim needs explicit owner approval
+  require_human_confirmed_quantities: true
+  require_final_delivery: true
