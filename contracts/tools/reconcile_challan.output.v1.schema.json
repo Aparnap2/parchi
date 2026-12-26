@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "ReconcileLineOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "cumulative_received_qty": {
+          "title": "Cumulative Received Qty",
+          "type": "number"
+        },
+        "current_delivery_qty": {
+          "title": "Current Delivery Qty",
+          "type": "number"
+        },
+        "ordered_base_qty": {
+          "title": "Ordered Base Qty",
+          "type": "number"
+        },
+        "po_line_id": {
+          "title": "Po Line Id",
+          "type": "string"
+        },
+        "price_variance_paise": {
+          "title": "Price Variance Paise",
+          "type": "integer"
+        },
+        "quantity_variance": {
+          "title": "Quantity Variance",
+          "type": "number"
+        },
+        "remaining_qty": {
+          "title": "Remaining Qty",
+          "type": "number"
+        },
+        "variance_type": {
+          "items": {
+            "enum": [
+              "short",
+              "excess",
+              "price_mismatch",
+              "gst_mismatch",
+              "unit_mismatch",
+              "unconfirmed"
+            ],
+            "type": "string"
+          },
+          "title": "Variance Type",
+          "type": "array"
+        }
+      },
+      "required": [
+        "po_line_id",
+        "ordered_base_qty",
+        "current_delivery_qty",
+        "cumulative_received_qty",
+        "remaining_qty",
+        "quantity_variance",
+        "price_variance_paise",
+        "variance_type"
+      ],
+      "title": "ReconcileLineOutput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "can_propose_credit_note_request": {
+      "title": "Can Propose Credit Note Request",
+      "type": "boolean"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/ReconcileLineOutput"
+      },
+      "title": "Lines",
+      "type": "array"
+    },
+    "owner_review_required": {
+      "title": "Owner Review Required",
+      "type": "boolean"
+    },
+    "reconciliation_id": {
+      "title": "Reconciliation Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "matched",
+        "discrepancy",
+        "partial_delivery",
+        "needs_confirmation",
+        "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "reconciliation_id",
+    "lines",
+    "owner_review_required",
+    "can_propose_credit_note_request"
+  ],
+  "title": "ReconcileChallanOutput",
+  "type": "object"
+}

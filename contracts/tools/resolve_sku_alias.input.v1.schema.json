@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "RequestedQuantity": {
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "enum": [
+            "g",
+            "kg",
+            "ml",
+            "l",
+            "each",
+            "bundle",
+            "dozen",
+            "pack"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "exclusiveMinimum": 0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "RequestedQuantity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "expected_category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Category"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "hi_en",
+        "bn_en",
+        "mixed"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "pack_hint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pack Hint"
+    },
+    "query_text": {
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Query Text",
+      "type": "string"
+    },
+    "requested_quantity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RequestedQuantity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "query_text",
+    "language"
+  ],
+  "title": "ResolveSkuAliasInput",
+  "type": "object"
+}

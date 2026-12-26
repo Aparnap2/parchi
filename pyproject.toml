@@ -1,0 +1,107 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parchi"
+version = "0.1.0"
+description = "Zero-dashboard Telegram procurement and delivery-challan reconciliation desk for independent Indian restaurants and cloud kitchens."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "parchi contributors" }]
+keywords = [
+  "restaurant-vendor-order-automation-india",
+  "telegram-procurement",
+  "delivery-challan-reconciliation",
+  "indian-restaurant-procurement",
+  "landed-ingredient-cost",
+]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.12",
+  "Framework :: FastAPI",
+  "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = [
+  "aiogram>=3.15,<4",
+  "alembic>=1.14,<1.15",
+  "fastapi>=0.115,<1",
+  "httpx>=0.28,<1",
+  "pillow>=11,<12",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "python-multipart>=0.0.20,<1",
+  "PyYAML>=6.0,<7",
+  "SQLAlchemy>=2.0.36,<3",
+  "uvicorn>=0.34,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "hypothesis>=6.122,<7",
+  "mypy>=1.14,<2",
+  "pathspec>=0.12,<1.1",
+  "pytest>=8.3,<9",
+  "pytest-cov>=6.0,<7",
+  "ruff>=0.9,<1",
+  "schemathesis>=3.38,<4",
+  "semgrep>=1.100,<2",
+  "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+parchi = "parchi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["contracts/generated", "migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "T20", "SIM", "RUF"]
+ignore = [
+  "S101",  # asserts in tests are fine
+  "S105",  # test strings like "token"
+  "S106",
+  "RUF001",  # Hinglish/Banglish text uses unicode punctuation
+  "RUF002",
+  "RUF003",
+  "B008",  # FastAPI Depends defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607", "T20"]
+"scripts/**" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["parchi"]
+plugins = []
+warn_unused_ignores = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "unit: no network, no database, fast",
+  "integration: real PostgreSQL required",
+  "contract: schema and mock contract tests",
+  "security: authorization and security tests",
+  "db: real PostgreSQL RLS/pgTAP-style SQL tests",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning:aiogram.*",
+]
+
+[tool.coverage.run]
+source = ["src/parchi"]

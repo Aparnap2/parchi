@@ -1,0 +1,50 @@
+{
+  "night_id": "E01",
+  "kind": "exception",
+  "scenario": "Ambiguous 5L/15L pack requires clarification",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "15 litre refined oil",
+      "text_fixture_key": "e01_ambiguous_oil",
+      "expect_text_contains": "5 L jar",
+      "expect_button_absent": "Approve",
+      "fault": {
+        "critical": true,
+        "description": "E01.1 ambiguous 5L/15L oil pack blocks auto-pricing"
+      }
+    },
+    {
+      "kind": "draft_blocked_check",
+      "entity_state": "PENDING_OWNER_APPROVAL",
+      "version": 1,
+      "approved_version": null,
+      "expected": {
+        "status": "blocked_not_approved"
+      },
+      "fault": {
+        "critical": true,
+        "description": "E01.2 unapproved draft blocked"
+      }
+    },
+    {
+      "kind": "check_unauthorized_actor",
+      "telegram_user_id": 999999,
+      "fault": {
+        "critical": true,
+        "description": "E01.3 unknown Telegram user rejected"
+      }
+    },
+    {
+      "kind": "check_rls_isolation",
+      "fault": {
+        "critical": true,
+        "description": "E01.4 cross-tenant RLS blocks reads"
+      }
+    }
+  ],
+  "assert_db": {
+    "expected_indent_state": "NEEDS_CLARIFICATION"
+  }
+}

@@ -1,0 +1,14 @@
+/src/parchi/domain/                  @Aparnap2
+/src/parchi/tools/schemas.py         @Aparnap2
+/src/parchi/db/models.py             @Aparnap2
+/src/parchi/db/bootstrap.py          @Aparnap2
+/src/parchi/services/auth.py         @Aparnap2
+/src/parchi/services/approvals.py    @Aparnap2
+/src/parchi/services/callbacks.py    @Aparnap2
+/src/parchi/services/challans.py     @Aparnap2
+/migrations/                         @Aparnap2
+/contracts/                          @Aparnap2
+/.github/workflows/                  @Aparnap2
+/ENGINEERING_GUARDRAILS.md           @Aparnap2
+/PRD.md                              @Aparnap2
+/AGENT_INSTRUCTIONS.md               @Aparnap2

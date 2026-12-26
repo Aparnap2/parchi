@@ -1,0 +1,28 @@
+{
+  "night_id": "C01",
+  "kind": "clean",
+  "scenario": "Normal vegetable indent",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "/indent"
+    },
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "25 kg piyaj, 10 kg alu, 4 bundle dhaniya",
+      "text_fixture_key": "c01_veg_indent",
+      "expect_text_contains": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1001,
+      "button": "Approve",
+      "expect_text_contains": "VENDOR ORDER DRAFT"
+    }
+  ],
+  "assert_db": {
+    "expected_po_state": "RENDERED_FOR_COPY"
+  }
+}

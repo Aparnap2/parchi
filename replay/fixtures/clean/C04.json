@@ -1,0 +1,25 @@
+{
+  "night_id": "C04",
+  "kind": "clean",
+  "scenario": "Multi-vendor comparison picks lowest valid landed cost",
+  "steps": [
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "PANEER",
+          "requested_base_qty": 5000,
+          "base_unit": "g",
+          "pack_label": "5 kg"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "best_vendor": "Metro Supplies",
+        "expected_gross_paise": 199500,
+        "expected_economic_paise": 199500,
+        "expected_delivery_fee_paise": 0
+      }
+    }
+  ]
+}

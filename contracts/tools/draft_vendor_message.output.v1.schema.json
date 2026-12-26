@@ -1,0 +1,81 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "approved_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Approved Version"
+    },
+    "copy_text_value": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Copy Text Value"
+    },
+    "draft_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Draft Id"
+    },
+    "external_send_performed": {
+      "const": false,
+      "default": false,
+      "title": "External Send Performed",
+      "type": "boolean"
+    },
+    "requires_manual_external_action": {
+      "const": true,
+      "default": true,
+      "title": "Requires Manual External Action",
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "drafted",
+        "blocked_not_approved",
+        "stale_approval",
+        "invalid_entity"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "telegram_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Telegram Text"
+    }
+  },
+  "required": [
+    "status",
+    "telegram_text",
+    "approved_version",
+    "draft_id"
+  ],
+  "title": "DraftVendorMessageOutput",
+  "type": "object"
+}

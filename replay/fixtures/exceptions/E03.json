@@ -1,0 +1,58 @@
+{
+  "night_id": "E03",
+  "kind": "exception",
+  "scenario": "Duplicate webhook and callback replay",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "25 kg piyaj, 10 kg alu, 4 bundle dhaniya",
+      "text_fixture_key": "c01_veg_indent"
+    },
+    {
+      "kind": "replay_last_update",
+      "expect_duplicate": true,
+      "fault": {
+        "critical": true,
+        "description": "E03.1 duplicate intake webhook is idempotent"
+      }
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1001,
+      "button": "Approve"
+    },
+    {
+      "kind": "replay_last_update",
+      "expect_duplicate": true,
+      "fault": {
+        "critical": true,
+        "description": "E03.2 duplicate approval webhook is idempotent"
+      }
+    },
+    {
+      "kind": "replay_last_callback",
+      "user_id": 1001,
+      "expect_status": "processed",
+      "expect_text_contains": "already approved",
+      "fault": {
+        "critical": true,
+        "description": "E03.3 replayed approval callback has no duplicate effect"
+      }
+    },
+    {
+      "kind": "draft_blocked_check",
+      "entity_state": "APPROVED",
+      "version": 2,
+      "approved_version": 1,
+      "approval_actor_role": "owner",
+      "expected": {
+        "status": "stale_approval"
+      },
+      "fault": {
+        "critical": true,
+        "description": "E03.4 stale approval version blocked from vendor draft"
+      }
+    }
+  ]
+}

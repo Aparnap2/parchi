@@ -1,0 +1,87 @@
+{
+  "night_id": "E05",
+  "kind": "exception",
+  "scenario": "Split delivery with confirmed final shortage",
+  "steps": [
+    {
+      "kind": "reconcile_tool",
+      "ordered_pack_id": "p1",
+      "pack_base_quantity": 1000,
+      "ordered_pack_count": 10,
+      "ordered_base_qty": 10000,
+      "delivery_is_final": true,
+      "previous_received": {
+        "po_l1": 6000
+      },
+      "lines": [
+        {
+          "received_pack_id": "p1",
+          "pack_count": 2,
+          "human_confirmed": true
+        }
+      ],
+      "expected": {
+        "status": "discrepancy",
+        "expect_variance": "short",
+        "expect_can_propose_credit_note": true
+      },
+      "fault": {
+        "critical": true,
+        "description": "E05.1 split delivery final 2 kg shortage flagged"
+      }
+    },
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "25 kg piyaj, 10 kg alu, 4 bundle dhaniya",
+      "text_fixture_key": "c01_veg_indent"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1001,
+      "button": "Approve"
+    },
+    {
+      "kind": "telegram_upload",
+      "user_id": 1003,
+      "ocr_fixture_key": "e05_shortage_ocr",
+      "is_final_delivery": true,
+      "challan_reference": "CH-E05"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1003,
+      "button": "Confirm Extraction",
+      "expect_text_contains": "DISCREPANCY",
+      "expect_button_present": "Approve Credit-Note",
+      "fault": {
+        "critical": true,
+        "description": "E05.2 confirmed shortage requests owner review"
+      }
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1003,
+      "button": "Approve Credit-Note",
+      "expect_status": "failed",
+      "fault": {
+        "critical": true,
+        "description": "E05.3 store helper blocked from approving credit-note draft"
+      }
+    },
+    {
+      "kind": "draft_blocked_check",
+      "purpose": "short_supply_credit_note",
+      "entity_state": "PENDING",
+      "version": 1,
+      "approved_version": null,
+      "expected": {
+        "status": "blocked_not_approved"
+      },
+      "fault": {
+        "critical": true,
+        "description": "E05.4 unapproved credit-note draft blocked"
+      }
+    }
+  ]
+}

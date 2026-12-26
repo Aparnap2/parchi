@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "DishIngredientInput": {
+      "additionalProperties": false,
+      "properties": {
+        "quantity_per_portion": {
+          "exclusiveMinimum": 0,
+          "title": "Quantity Per Portion",
+          "type": "number"
+        },
+        "sku_id": {
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku_id",
+        "quantity_per_portion",
+        "unit"
+      ],
+      "title": "DishIngredientInput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "discount_paise": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Discount Paise",
+      "type": "integer"
+    },
+    "dish_name": {
+      "title": "Dish Name",
+      "type": "string"
+    },
+    "food_cost_target_pct": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Food Cost Target Pct"
+    },
+    "ingredients": {
+      "items": {
+        "$ref": "#/$defs/DishIngredientInput"
+      },
+      "minItems": 1,
+      "title": "Ingredients",
+      "type": "array"
+    },
+    "menu_price_includes_tax": {
+      "title": "Menu Price Includes Tax",
+      "type": "boolean"
+    },
+    "menu_price_paise": {
+      "minimum": 0,
+      "title": "Menu Price Paise",
+      "type": "integer"
+    },
+    "output_tax_rate_bps": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Output Tax Rate Bps",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dish_name",
+    "menu_price_paise",
+    "menu_price_includes_tax",
+    "ingredients"
+  ],
+  "title": "SimulateDishMarginInput",
+  "type": "object"
+}

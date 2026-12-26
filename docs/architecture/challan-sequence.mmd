@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor Helper as Store Helper
+    participant Bot as FastAPI / Orchestrator
+    participant OCR as Sarvam Vision / Recorded
+    participant Recon as reconcile_challan Tool
+    participant DB as PostgreSQL 16 (RLS)
+    actor Owner
+
+    Helper->>Bot: Upload delivery challan (photo/PDF <= 20 MB)
+    Bot->>DB: Validate PO & store hashed document locally
+    Bot->>OCR: extract_challan (bounded timeout & retries)
+    alt OCR outage / failure
+        Bot->>DB: Mark job FAILED, keep PO intact (no fake lines)
+        Bot-->>Helper: Retryable failure notice
+    else OCR completed
+        OCR-->>Bot: Normalized items + field confidence
+        Bot->>DB: Missing / low-confidence lines stay human_confirmed=false
+        Bot-->>Helper: Prompt for Confirm Extraction / /correct
+        Helper->>Bot: Confirm or /correct <item> <qty> <unit>
+        Bot->>Recon: Deterministic cumulative reconciliation
+        Recon-->>Bot: matched | partial_delivery | needs_confirmation | discrepancy
+        alt NEEDS_CONFIRMATION
+            Bot-->>Helper: Manual confirmation required (no credit-note button)
+        else DISCREPANCY (confirmed final)
+            Bot-->>Owner: Owner review card (Approve Credit-Note Draft)
+            Owner->>Bot: Explicit owner approval (token-bound)
+            Bot-->>Owner: Copy-ready credit-note DRAFT (never auto-sent)
+        end
+    end

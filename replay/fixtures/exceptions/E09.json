@@ -1,0 +1,87 @@
+{
+  "night_id": "E09",
+  "kind": "exception",
+  "scenario": "Vendor split breaks free-delivery minimum and recalculates freight",
+  "steps": [
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "PANEER",
+          "requested_base_qty": 2000,
+          "base_unit": "g",
+          "pack_label": "1 kg"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "min_delivery_fee_paise": 10000
+      },
+      "fault": {
+        "critical": false,
+        "description": "E09.1 split basket loses free delivery and adds fee"
+      }
+    },
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "ONION",
+          "requested_base_qty": 25000,
+          "base_unit": "g",
+          "pack_label": "25 kg"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "min_delivery_fee_paise": 10000
+      },
+      "fault": {
+        "critical": false,
+        "description": "E09.2 single sack below free-delivery adds freight"
+      }
+    },
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "CORIANDER",
+          "requested_base_qty": 2,
+          "base_unit": "each"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "min_delivery_fee_paise": 15000
+      },
+      "fault": {
+        "critical": false,
+        "description": "E09.3 tiny basket fails MOQ/free-delivery cleanly"
+      }
+    },
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "OIL",
+          "requested_base_qty": 5000,
+          "base_unit": "ml",
+          "pack_label": "5 L jar"
+        },
+        {
+          "sku_code": "CORIANDER",
+          "requested_base_qty": 2,
+          "base_unit": "each"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "expect_no_full_coverage": true
+      },
+      "fault": {
+        "critical": false,
+        "description": "E09.4 incompatible vendor catalog returns no_offers"
+      }
+    }
+  ]
+}

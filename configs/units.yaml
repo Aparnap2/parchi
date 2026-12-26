@@ -1,0 +1,54 @@
+version: 1
+# Canonical base units. All quantity conversions are explicit and auditable.
+canonical_units:
+  g:
+    dimension: mass
+    description: gram (base unit for mass)
+  ml:
+    dimension: volume
+    description: millilitre (base unit for volume)
+  each:
+    dimension: count
+    description: discrete count (base unit for count)
+
+# Conversion factors are exact decimal strings. factor * quantity_in_unit = quantity_in_canonical.
+units:
+  g: { canonical: g, factor: "1" }
+  kg: { canonical: g, factor: "1000" }
+  tonne: { canonical: g, factor: "1000000" }
+  mg: { canonical: g, factor: "0.001" }
+  ml: { canonical: ml, factor: "1" }
+  l: { canonical: ml, factor: "1000" }
+  litre: { canonical: ml, factor: "1000" }
+  liter: { canonical: ml, factor: "1000" }
+  each: { canonical: each, factor: "1" }
+  pc: { canonical: each, factor: "1" }
+  piece: { canonical: each, factor: "1" }
+  bundle: { canonical: each, factor: "1" }
+  dozen: { canonical: each, factor: "12" }
+  # A "pack" is never converted by a global factor. It must resolve through a
+  # configured sku_pack row (base_quantity in base_unit).
+  pack: { pack_resolved: true }
+
+# Kitchen terminology is a pack label, not a global unit factor. This mapping
+# only normalises synonyms used in descriptions/hints; actual quantities must
+# come from a configured sku_pack.
+kitchen_terms:
+  - tin
+  - peti
+  - crate
+  - gaddi
+  - bori
+  - packet
+  - tray
+  - bundle
+  - dozen
+
+unit_synonyms:
+  kg: [kgs, kilo, kilos, kilogram, kilograms]
+  g: [gm, gms, gram, grams]
+  l: [litre, litre, liters, litres, ltr, liter]
+  ml: [mls, millilitre, millilitres, milliliter, milliliters]
+  each: [pc, pcs, piece, pieces, nos, "no"]
+  dozen: [dz]
+  bundle: [bundles]

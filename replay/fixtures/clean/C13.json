@@ -1,0 +1,25 @@
+{
+  "night_id": "C13",
+  "kind": "clean",
+  "scenario": "ITC-eligible input recovers GST",
+  "itc_eligible": true,
+  "steps": [
+    {
+      "kind": "compare_offers",
+      "items": [
+        {
+          "sku_code": "RICE",
+          "requested_base_qty": 10000,
+          "base_unit": "g"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "best_vendor": "Metro Supplies",
+        "expected_gross_paise": 102400,
+        "expected_economic_paise": 98000,
+        "expected_delivery_fee_paise": 10000
+      }
+    }
+  ]
+}

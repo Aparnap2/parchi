@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "DishMarginBreakdownLine": {
+      "additionalProperties": false,
+      "properties": {
+        "ingredient_cost_paise": {
+          "title": "Ingredient Cost Paise",
+          "type": "integer"
+        },
+        "quantity_per_portion": {
+          "title": "Quantity Per Portion",
+          "type": "number"
+        },
+        "sku_id": {
+          "title": "Sku Id",
+          "type": "string"
+        },
+        "unit_cost_paise": {
+          "title": "Unit Cost Paise",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sku_id",
+        "quantity_per_portion",
+        "unit_cost_paise",
+        "ingredient_cost_paise"
+      ],
+      "title": "DishMarginBreakdownLine",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "breakdown": {
+      "items": {
+        "$ref": "#/$defs/DishMarginBreakdownLine"
+      },
+      "title": "Breakdown",
+      "type": "array"
+    },
+    "dish_name": {
+      "title": "Dish Name",
+      "type": "string"
+    },
+    "food_cost_pct": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Food Cost Pct"
+    },
+    "ingredient_cost_paise": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ingredient Cost Paise"
+    },
+    "ingredient_gross_profit_paise": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ingredient Gross Profit Paise"
+    },
+    "net_selling_price_paise": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Net Selling Price Paise"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "missing_cost",
+        "invalid_unit"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "dish_name",
+    "ingredient_cost_paise",
+    "net_selling_price_paise",
+    "food_cost_pct",
+    "ingredient_gross_profit_paise",
+    "breakdown"
+  ],
+  "title": "SimulateDishMarginOutput",
+  "type": "object"
+}

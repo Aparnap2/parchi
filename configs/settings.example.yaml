@@ -1,0 +1,60 @@
+version: 1
+# Runtime limits and provider configuration. Credentials come from environment
+# variables only, never from this file.
+
+provider:
+  default_mode: recorded   # recorded | mockoon | live
+  sarvam:
+    base_url: https://api.sarvam.ai
+    llm:
+      endpoint: /v2/chat/completions
+      model: sarvam-105b
+      temperature: 0.1
+      max_tokens: 4096
+      tool_choice: auto
+      max_tool_rounds: 5
+      structured_outputs: true
+      timeout_seconds: 60
+      retry:
+        max_attempts: 3
+        initial_backoff_ms: 500
+        maximum_backoff_ms: 5000
+    document_ai:
+      model: sarvam-vision-v1
+      primary_operation: extract
+      fallback_operation: parse
+      poll_interval_seconds: 3
+      maximum_wait_seconds: 180
+      max_retry_attempts: 3
+      confidence:
+        minimum_auto_display: 0.85
+        human_confirmation_required_below: 0.85
+      preserve_original_image: true
+      preserve_extraction_json: true
+    speech_to_text:
+      endpoint: /speech-to-text
+      model: saaras:v4
+      mode: codemix
+      timeout_seconds: 60
+      retry:
+        max_attempts: 3
+        initial_backoff_ms: 500
+        maximum_backoff_ms: 5000
+
+# Provider unit prices are configuration, not business logic. Values are in
+# paise. Keep at 0 until the operator configures current provider pricing;
+# benchmark reports state the configured prices explicitly.
+provider_pricing_paise:
+  llm_input_per_1k_tokens: 0
+  llm_output_per_1k_tokens: 0
+  ocr_extract_per_document: 0
+  ocr_parse_per_document: 0
+  speech_to_text_per_minute: 0
+
+uploads:
+  max_bytes: 20971520   # Telegram Bot API getFile limit (20 MB)
+  allowed_mime_types:
+    - image/jpeg
+    - image/png
+    - image/webp
+    - application/pdf

@@ -1,0 +1,78 @@
+{
+  "night_id": "E02",
+  "kind": "exception",
+  "scenario": "Blurry challan quantity requires manual confirmation",
+  "steps": [
+    {
+      "kind": "telegram_message",
+      "user_id": 1002,
+      "text": "25 kg piyaj, 10 kg alu, 4 bundle dhaniya",
+      "text_fixture_key": "c01_veg_indent"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1001,
+      "button": "Approve"
+    },
+    {
+      "kind": "telegram_upload",
+      "user_id": 1003,
+      "ocr_fixture_key": "e02_blurry_challan",
+      "is_final_delivery": true,
+      "challan_reference": "CH-E02"
+    },
+    {
+      "kind": "telegram_callback_last",
+      "user_id": 1003,
+      "button": "Confirm Extraction",
+      "expect_text_contains": "MANUAL CONFIRMATION REQUIRED",
+      "expect_button_absent": "Approve Credit-Note",
+      "fault": {
+        "critical": true,
+        "description": "E02.1 low-confidence onion stays unconfirmed with no credit-note button"
+      }
+    },
+    {
+      "kind": "reconcile_tool",
+      "ordered_pack_id": "p1",
+      "pack_base_quantity": 25000,
+      "ordered_pack_count": 1,
+      "ordered_base_qty": 25000,
+      "delivery_is_final": true,
+      "lines": [
+        {
+          "received_pack_id": "p1",
+          "pack_count": 1,
+          "evidence_confidence": 0.52,
+          "human_confirmed": false
+        }
+      ],
+      "expected": {
+        "status": "needs_confirmation",
+        "expect_variance": "unconfirmed",
+        "expect_can_propose_credit_note": false
+      },
+      "fault": {
+        "critical": true,
+        "description": "E02.2 tool never marks unconfirmed line final"
+      }
+    },
+    {
+      "kind": "telegram_message",
+      "user_id": 1003,
+      "text": "/correct onion 25 kg",
+      "expect_text_contains": "MATCHED",
+      "fault": {
+        "critical": false,
+        "description": "E02.3 manual /correct resolves blurry challan"
+      }
+    },
+    {
+      "kind": "check_rls_isolation",
+      "fault": {
+        "critical": true,
+        "description": "E02.4 RLS isolation intact after correction"
+      }
+    }
+  ]
+}

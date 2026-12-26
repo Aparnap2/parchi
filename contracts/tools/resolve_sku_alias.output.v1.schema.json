@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "SelectedSkuPack": {
+      "additionalProperties": false,
+      "properties": {
+        "base_unit": {
+          "title": "Base Unit",
+          "type": "string"
+        },
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "pack_id": {
+          "title": "Pack Id",
+          "type": "string"
+        },
+        "sku_id": {
+          "title": "Sku Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku_id",
+        "pack_id",
+        "display_name",
+        "base_unit"
+      ],
+      "title": "SelectedSkuPack",
+      "type": "object"
+    },
+    "SkuCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "match_score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Match Score",
+          "type": "number"
+        },
+        "pack_id": {
+          "title": "Pack Id",
+          "type": "string"
+        },
+        "pack_label": {
+          "title": "Pack Label",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "sku_id": {
+          "title": "Sku Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku_id",
+        "pack_id",
+        "display_name",
+        "pack_label",
+        "match_score"
+      ],
+      "title": "SkuCandidate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/SkuCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "clarification_question": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Clarification Question"
+    },
+    "selected": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SelectedSkuPack"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "resolved",
+        "ambiguous_sku",
+        "ambiguous_pack",
+        "not_found",
+        "invalid_quantity"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "selected",
+    "candidates",
+    "clarification_question"
+  ],
+  "title": "ResolveSkuAliasOutput",
+  "type": "object"
+}

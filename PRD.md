@@ -33,7 +33,7 @@ Sarvam API Docs+6
 **Primary database:** PostgreSQL\
 **Backend:** Python + FastAPI\
 **Deployment:** Self-hosted Docker Compose\
-**License:** Apache-2.0 (project code)\
+**License:** MIT (project code; see `LICENSE` and `docs/decisions/0001-telegram-only-and-mit-license.md`)\
 **Default timezone:** Asia/Kolkata\
 **Currency:** INR\
 **Architecture principle:** Deterministic financial operations, LLM-assisted language understanding, explicit human authorization.
@@ -3958,7 +3958,7 @@ providers:
 Recommended project license:
 
 ```
-Apache-2.0
+MIT (see LICENSE and docs/decisions/0001-telegram-only-and-mit-license.md)
 ```
 
 Include:
@@ -4269,7 +4269,7 @@ The MVP is ready for public release only after all requirements below pass.
 
 ## Packaging
 
-- Apache-2.0 license.
+- MIT license (see `LICENSE` and ADR 0001).
 - Docker Compose.
 - Environment template.
 - Database migration documentation.
@@ -4332,7 +4332,7 @@ The following choices are fixed for the MVP.
 | Frontend                  | None                                     |
 | Replay                    | Mandatory                                |
 | Benchmark                 | 25 synthetic nights                      |
-| License                   | Apache-2.0                               |
+| License                   | MIT                                      |
 
 # 16. Final Product Acceptance Principle
 

@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/doc-ai/v1/job/extract",
+    "headers": {
+      "x-mock-scenario": {"equalTo": "500"}
+    }
+  },
+  "response": {
+    "status": 500,
+    "headers": {"Content-Type": "application/json"},
+    "jsonBody": {"error": {"message": "Upstream OCR failure", "code": "server_error"}}
+  }
+}

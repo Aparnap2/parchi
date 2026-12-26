@@ -1,0 +1,34 @@
+{
+  "night_id": "C10",
+  "kind": "clean",
+  "scenario": "No single vendor stocks full basket \u2014 no invented availability",
+  "steps": [
+    {
+      "kind": "compare_offers",
+      "basket_mode": "same_vendor",
+      "items": [
+        {
+          "sku_code": "ONION",
+          "requested_base_qty": 25000,
+          "base_unit": "g",
+          "pack_label": "25 kg"
+        },
+        {
+          "sku_code": "OIL",
+          "requested_base_qty": 5000,
+          "base_unit": "ml",
+          "pack_label": "5 L jar"
+        },
+        {
+          "sku_code": "CORIANDER",
+          "requested_base_qty": 2,
+          "base_unit": "each"
+        }
+      ],
+      "expected": {
+        "status": "ok",
+        "expect_no_full_coverage": true
+      }
+    }
+  ]
+}

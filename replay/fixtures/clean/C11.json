@@ -1,0 +1,46 @@
+{
+  "night_id": "C11",
+  "kind": "clean",
+  "scenario": "Split delivery accumulates confirmed receipts",
+  "steps": [
+    {
+      "kind": "reconcile_tool",
+      "ordered_pack_id": "p1",
+      "pack_base_quantity": 1000,
+      "ordered_pack_count": 10,
+      "ordered_base_qty": 10000,
+      "delivery_is_final": false,
+      "lines": [
+        {
+          "received_pack_id": "p1",
+          "pack_count": 6,
+          "human_confirmed": true
+        }
+      ],
+      "expected": {
+        "status": "partial_delivery"
+      }
+    },
+    {
+      "kind": "reconcile_tool",
+      "ordered_pack_id": "p1",
+      "pack_base_quantity": 1000,
+      "ordered_pack_count": 10,
+      "ordered_base_qty": 10000,
+      "delivery_is_final": true,
+      "previous_received": {
+        "po_l1": 6000
+      },
+      "lines": [
+        {
+          "received_pack_id": "p1",
+          "pack_count": 4,
+          "human_confirmed": true
+        }
+      ],
+      "expected": {
+        "status": "matched"
+      }
+    }
+  ]
+}
