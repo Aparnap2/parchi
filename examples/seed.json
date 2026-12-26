@@ -1,0 +1,612 @@
+{
+  "organization": {
+    "name": "Parchi Demo Kitchens",
+    "default_timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "business_day_cutoff": "03:00",
+    "restaurant_tax_profile": "restaurant_5_no_itc"
+  },
+  "outlets": [
+    {
+      "name": "Lakeview Kitchen",
+      "state_code": "KA",
+      "gstin": "29ABCDE1234F1Z5",
+      "timezone": "Asia/Kolkata"
+    },
+    {
+      "name": "Indiranagar Cloud Kitchen",
+      "state_code": "KA",
+      "gstin": "29ABCDE1234F2Z4",
+      "timezone": "Asia/Kolkata"
+    }
+  ],
+  "telegram_chat_id": -1001000000001,
+  "topics": [
+    {
+      "outlet": "Lakeview Kitchen",
+      "message_thread_id": 10,
+      "workflow_type": "procurement",
+      "topic_name": "Lakeview procurement"
+    },
+    {
+      "outlet": "Indiranagar Cloud Kitchen",
+      "message_thread_id": 20,
+      "workflow_type": "procurement",
+      "topic_name": "Indiranagar procurement"
+    }
+  ],
+  "users": [
+    {
+      "telegram_user_id": 1001,
+      "display_name": "Asha Owner",
+      "telegram_username": "asha_owner",
+      "role": "owner"
+    },
+    {
+      "telegram_user_id": 1002,
+      "display_name": "Ravi Head Chef",
+      "telegram_username": "ravi_chef",
+      "role": "head_chef"
+    },
+    {
+      "telegram_user_id": 1003,
+      "display_name": "Mira Store Helper",
+      "telegram_username": "mira_store",
+      "role": "store_helper"
+    },
+    {
+      "telegram_user_id": 1004,
+      "display_name": "Dev Accountant",
+      "telegram_username": "dev_acct",
+      "role": "accountant"
+    }
+  ],
+  "skus": [
+    {
+      "sku_code": "ONION",
+      "canonical_name": "Onion",
+      "category": "vegetables",
+      "base_unit": "g",
+      "hsn_code": "070310",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "1 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "g"
+        },
+        {
+          "pack_label": "25 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 25000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "piyaj",
+        "pyaz",
+        "kanda",
+        "onion"
+      ]
+    },
+    {
+      "sku_code": "POTATO",
+      "canonical_name": "Potato",
+      "category": "vegetables",
+      "base_unit": "g",
+      "hsn_code": "070190",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "1 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "g"
+        },
+        {
+          "pack_label": "25 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 25000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "alu",
+        "aloo",
+        "batata",
+        "potato"
+      ]
+    },
+    {
+      "sku_code": "TOMATO",
+      "canonical_name": "Tomato",
+      "category": "vegetables",
+      "base_unit": "g",
+      "hsn_code": "070200",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "1 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "g"
+        },
+        {
+          "pack_label": "10 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 10000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "tamatar",
+        "tomato"
+      ]
+    },
+    {
+      "sku_code": "PANEER",
+      "canonical_name": "Paneer",
+      "category": "dairy",
+      "base_unit": "g",
+      "hsn_code": "040610",
+      "default_gst_rate_bps": 500,
+      "packs": [
+        {
+          "pack_label": "1 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "g"
+        },
+        {
+          "pack_label": "5 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 5000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "paneer",
+        "cottage cheese"
+      ]
+    },
+    {
+      "sku_code": "RICE",
+      "canonical_name": "Basmati Rice",
+      "category": "staples",
+      "base_unit": "g",
+      "hsn_code": "100630",
+      "default_gst_rate_bps": 500,
+      "packs": [
+        {
+          "pack_label": "5 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 5000,
+          "base_unit": "g"
+        },
+        {
+          "pack_label": "25 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 25000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "rice",
+        "chawal",
+        "basmati"
+      ]
+    },
+    {
+      "sku_code": "OIL",
+      "canonical_name": "Refined Oil",
+      "category": "staples",
+      "base_unit": "ml",
+      "hsn_code": "151219",
+      "default_gst_rate_bps": 500,
+      "packs": [
+        {
+          "pack_label": "5 L jar",
+          "purchase_unit": "pack",
+          "base_quantity": 5000,
+          "base_unit": "ml"
+        },
+        {
+          "pack_label": "15 L tin",
+          "purchase_unit": "pack",
+          "base_quantity": 15000,
+          "base_unit": "ml"
+        }
+      ],
+      "aliases": [
+        "refined oil",
+        "tel",
+        "oil",
+        "cooking oil"
+      ]
+    },
+    {
+      "sku_code": "CHICKEN",
+      "canonical_name": "Chicken",
+      "category": "meat",
+      "base_unit": "g",
+      "hsn_code": "020714",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "1 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "g"
+        },
+        {
+          "pack_label": "10 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 10000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "chicken",
+        "murga",
+        "murgi"
+      ]
+    },
+    {
+      "sku_code": "CORIANDER",
+      "canonical_name": "Coriander",
+      "category": "vegetables",
+      "base_unit": "each",
+      "hsn_code": "070920",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "bundle",
+          "purchase_unit": "pack",
+          "base_quantity": 1,
+          "base_unit": "each"
+        }
+      ],
+      "aliases": [
+        "dhaniya",
+        "coriander",
+        "cilantro"
+      ]
+    },
+    {
+      "sku_code": "ATTA",
+      "canonical_name": "Wheat Flour",
+      "category": "staples",
+      "base_unit": "g",
+      "hsn_code": "110100",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "10 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 10000,
+          "base_unit": "g"
+        },
+        {
+          "pack_label": "25 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 25000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "atta",
+        "flour",
+        "wheat flour"
+      ]
+    },
+    {
+      "sku_code": "MILK",
+      "canonical_name": "Milk",
+      "category": "dairy",
+      "base_unit": "ml",
+      "hsn_code": "040120",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "1 L pouch",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "ml"
+        }
+      ],
+      "aliases": [
+        "doodh",
+        "milk"
+      ]
+    },
+    {
+      "sku_code": "GHEE",
+      "canonical_name": "Ghee",
+      "category": "dairy",
+      "base_unit": "g",
+      "hsn_code": "040590",
+      "default_gst_rate_bps": 1200,
+      "packs": [
+        {
+          "pack_label": "1 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "ghee",
+        "desi ghee"
+      ]
+    },
+    {
+      "sku_code": "CHILLI",
+      "canonical_name": "Green Chilli",
+      "category": "vegetables",
+      "base_unit": "g",
+      "hsn_code": "070960",
+      "default_gst_rate_bps": 0,
+      "packs": [
+        {
+          "pack_label": "1 kg",
+          "purchase_unit": "pack",
+          "base_quantity": 1000,
+          "base_unit": "g"
+        }
+      ],
+      "aliases": [
+        "mirch",
+        "chilli",
+        "hari mirch"
+      ]
+    }
+  ],
+  "vendors": [
+    {
+      "vendor_name": "Fresh Farm Traders",
+      "contact_name": "Suresh",
+      "gstin": "29AAACF1234A1Z1",
+      "state_code": "KA",
+      "vendor_type": "local"
+    },
+    {
+      "vendor_name": "Metro Supplies",
+      "contact_name": "Imran",
+      "gstin": "29AAACM5678B1Z2",
+      "state_code": "KA",
+      "vendor_type": "distributor"
+    },
+    {
+      "vendor_name": "Coastal Poultry",
+      "contact_name": "Rohan",
+      "gstin": "29AAACC9012C1Z3",
+      "state_code": "KA",
+      "vendor_type": "local"
+    }
+  ],
+  "rate_cards": [
+    {
+      "vendor": "Fresh Farm Traders",
+      "effective_from": "2026-12-15",
+      "observed_at": "2026-12-20T08:00:00+05:30",
+      "minimum_order_paise": 100000,
+      "free_delivery_paise": 200000,
+      "delivery_fee_paise": 15000,
+      "lines": [
+        {
+          "sku_code": "ONION",
+          "pack_label": "1 kg",
+          "unit_price_paise": 3500,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "ONION",
+          "pack_label": "25 kg",
+          "unit_price_paise": 80000,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "POTATO",
+          "pack_label": "1 kg",
+          "unit_price_paise": 2800,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "TOMATO",
+          "pack_label": "1 kg",
+          "unit_price_paise": 3000,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "PANEER",
+          "pack_label": "1 kg",
+          "unit_price_paise": 42000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "PANEER",
+          "pack_label": "5 kg",
+          "unit_price_paise": 200000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "RICE",
+          "pack_label": "5 kg",
+          "unit_price_paise": 46000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": false,
+          "itc_status": "eligible"
+        },
+        {
+          "sku_code": "CORIANDER",
+          "pack_label": "bundle",
+          "unit_price_paise": 1500,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "CHICKEN",
+          "pack_label": "1 kg",
+          "unit_price_paise": 22500,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "GHEE",
+          "pack_label": "1 kg",
+          "unit_price_paise": 68000,
+          "gst_rate_bps": 1200,
+          "price_includes_tax": false,
+          "itc_status": "eligible"
+        }
+      ]
+    },
+    {
+      "vendor": "Metro Supplies",
+      "effective_from": "2026-12-15",
+      "observed_at": "2026-12-20T08:00:00+05:30",
+      "minimum_order_paise": 50000,
+      "free_delivery_paise": 150000,
+      "delivery_fee_paise": 10000,
+      "lines": [
+        {
+          "sku_code": "ONION",
+          "pack_label": "1 kg",
+          "unit_price_paise": 3800,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "ONION",
+          "pack_label": "25 kg",
+          "unit_price_paise": 85000,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "OIL",
+          "pack_label": "5 L jar",
+          "unit_price_paise": 95000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": true,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "OIL",
+          "pack_label": "15 L tin",
+          "unit_price_paise": 270000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": true,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "PANEER",
+          "pack_label": "1 kg",
+          "unit_price_paise": 40000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "PANEER",
+          "pack_label": "5 kg",
+          "unit_price_paise": 190000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "RICE",
+          "pack_label": "5 kg",
+          "unit_price_paise": 44000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": false,
+          "itc_status": "eligible"
+        },
+        {
+          "sku_code": "ATTA",
+          "pack_label": "10 kg",
+          "unit_price_paise": 48000,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "GHEE",
+          "pack_label": "1 kg",
+          "unit_price_paise": 65000,
+          "gst_rate_bps": 1200,
+          "price_includes_tax": false,
+          "itc_status": "eligible"
+        },
+        {
+          "sku_code": "MILK",
+          "pack_label": "1 L pouch",
+          "unit_price_paise": 7000,
+          "gst_rate_bps": 0,
+          "price_includes_tax": true,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "CHILLI",
+          "pack_label": "1 kg",
+          "unit_price_paise": 8500,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "eligible"
+        }
+      ]
+    },
+    {
+      "vendor": "Coastal Poultry",
+      "effective_from": "2026-12-15",
+      "observed_at": "2026-12-20T08:00:00+05:30",
+      "minimum_order_paise": 50000,
+      "free_delivery_paise": 100000,
+      "delivery_fee_paise": 8000,
+      "lines": [
+        {
+          "sku_code": "CHICKEN",
+          "pack_label": "1 kg",
+          "unit_price_paise": 20500,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "CHICKEN",
+          "pack_label": "10 kg",
+          "unit_price_paise": 200000,
+          "gst_rate_bps": 0,
+          "price_includes_tax": false,
+          "itc_status": "ineligible"
+        },
+        {
+          "sku_code": "PANEER",
+          "pack_label": "1 kg",
+          "unit_price_paise": 41000,
+          "gst_rate_bps": 500,
+          "price_includes_tax": false,
+          "itc_status": "unknown"
+        }
+      ]
+    }
+  ]
+}
