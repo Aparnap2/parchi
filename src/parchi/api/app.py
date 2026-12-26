@@ -219,19 +219,31 @@ def create_app(
     async def parchi_error_handler(_request: Request, exc: ParchiError) -> JSONResponse:
         return _error(_status_for(exc), exc)
 
-    @app.get("/health", response_model=HealthResponse)
-    def health() -> HealthResponse:
-        database_ok: bool | None = None
+    @app.get(
+        "/health",
+        response_model=HealthResponse,
+        responses={503: {"model": HealthResponse}},
+    )
+    def health() -> HealthResponse | JSONResponse:
+        database_ok = False
         try:
             with get_engine().connect() as connection:
                 database_ok = connection.execute(text("SELECT 1")).scalar_one() == 1
         except Exception:
             database_ok = False
+        if not database_ok:
+            degraded = HealthResponse(
+                status="degraded",
+                service="parchi",
+                version=__version__,
+                database=False,
+            )
+            return JSONResponse(status_code=503, content=degraded.model_dump(mode="json"))
         return HealthResponse(
             status="ok",
             service="parchi",
             version=__version__,
-            database=database_ok,
+            database=True,
         )
 
     @app.post(
