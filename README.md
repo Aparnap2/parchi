@@ -2,6 +2,9 @@
 
 ![parchi social preview](assets/social-preview-1280x640.png)
 
+[![CI](https://github.com/Aparnap2/parchi/actions/workflows/ci.yml/badge.svg)](https://github.com/Aparnap2/parchi/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg)](LICENSE)
+
 **parchi — Zero-dashboard Telegram procurement and delivery-challan desk for independent Indian restaurants and cloud kitchens.**
 
 Independent kitchens run vendor orders through chats, calls, and handwritten slips. **parchi** brings **restaurant vendor order automation India** straight into your existing group via **Telegram procurement**—with no dashboard, no WhatsApp integration, and no vendor app. Kitchen staff send Hinglish or Banglish text, voice notes, and challan photos; **parchi** normalizes SKUs and packs, calculates exact **landed ingredient cost** across GST, ITC, freight, and minimum-order thresholds, enforces explicit owner approval, and runs deterministic **delivery-challan reconciliation**. This makes **Indian restaurant procurement** auditable, repeatable, and safe to self-host.
@@ -114,6 +117,26 @@ See `Dockerfile`, `docker-compose.yml`, and `docs/deployment.md`. Run `parchi mi
 
 MIT License — see [LICENSE](LICENSE).
 
-## 13. Contribution guide
+## 13. Research, Evidence & Diagrams
 
-All changes must pass `make verify` (Ruff, mypy strict, scope check, OpenAPI/tool schema drift check, Semgrep CE, security tests, RLS schema gate, pytest unit/integration/contract/db tests, Mockoon validation, and the 25-night offline replay suite). Commit atomically with Conventional Commits and never commit on red.
+### Research & rationale
+> **India restaurant procurement research** — An 18-page industry report examining procurement leakage, hybrid vendor relationships, informal purchasing units, GST/ITC treatment, and challan reconciliation. It explains the operational problem `parchi` is designed to address (not a customer case study).
+>
+> [Read the research report](docs/research/india-restaurant-procurement-leakage-report.pdf) · [Research summary & disclaimer](docs/research/README.md)
+
+### Reviewer evidence package
+- [Verification summary](docs/evidence/verification.md) · [Pytest HTML report](docs/evidence/pytest-report.html)
+- [25-night replay report (Markdown)](docs/evidence/replay-report.md) · [JSON](docs/evidence/replay-report.json)
+- [Security checks](docs/evidence/security-checks.md) · [Migration check](docs/evidence/migration-check.md)
+- [Backup & restore drill](docs/evidence/backup-restore.md) · [Mockoon / Sarvam mock evidence](docs/evidence/provider-mock-tests.md)
+- [Known limitations](docs/evidence/known-limitations.md) · [Demo capture plan](docs/media/demo/README.md)
+
+### Editable Mermaid architecture diagrams
+- [System architecture](docs/architecture/system-architecture.mmd) · [Closing indent sequence](docs/architecture/indent-sequence.mmd)
+- [Challan reconciliation sequence](docs/architecture/challan-sequence.mmd) · [Approval state machine](docs/architecture/approval-state-machine.mmd)
+- [Data model / ERD](docs/architecture/data-model.mmd) · [Security boundaries](docs/architecture/security-boundaries.mmd)
+- [Outbox lifecycle](docs/architecture/outbox-lifecycle.mmd) · [Provider adapters](docs/architecture/provider-adapters.mmd)
+
+## 14. Contribution guide
+
+All changes must pass `make verify` (Ruff, mypy strict, scope check, traceability check, OpenAPI/tool schema drift check, Semgrep CE, security tests, RLS schema gate, pytest unit/integration/contract/db tests, Mockoon validation, and the 25-night offline replay suite). See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md), and [SUPPORT.md](SUPPORT.md).

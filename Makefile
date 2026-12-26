@@ -1,4 +1,4 @@
-.PHONY: lint format-check typecheck unit test db-test api-check security scope traceability mocks replay-suite contracts verify
+.PHONY: lint format-check typecheck unit test db-test api-check security scope traceability docs-links mocks replay-suite contracts evidence verify
 
 lint:
 	uv run ruff check src migrations tests scripts
@@ -35,10 +35,16 @@ scope:
 traceability:
 	uv run python scripts/check_traceability.py
 
+docs-links:
+	uv run python scripts/check_docs_links.py
+
+evidence:
+	uv run python scripts/generate_evidence.py
+
 mocks:
 	uv run python -c "import json; d=json.load(open('mocks/mockoon-environment.json')); assert d['lastMigration']==33 and len(d['routes'])>=3; print('mocks OK')"
 
 replay-suite:
 	uv run parchi replay --suite nights_25 --itc-eligible false --report-out var/replay/report.json
 
-verify: lint format-check typecheck scope traceability contracts security db-test test mocks replay-suite
+verify: lint format-check typecheck scope traceability docs-links contracts security db-test test mocks replay-suite
