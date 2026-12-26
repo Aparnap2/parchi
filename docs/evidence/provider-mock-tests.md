@@ -4,6 +4,8 @@
 - **WireMock mappings:** `mocks/wiremock/mappings/*.json`
 - **Mode:** Live local HTTP container smoke test against the **real** `SarvamHttpClient` adapters (no live Sarvam API calls).
 
+> **Honest note:** All current Mockoon, WireMock, and `mocks/recorded/fixtures.json` responses are **hand-authored synthetic fixtures**, not recordings from live `api.sarvam.ai` traffic. `make mocks` only checks JSON structure, and WireMock mappings are currently syntax-checked only (no WireMock container runs in CI). Failure modes such as malformed JSON, timeouts, `429 → 200` retry recovery, and OCR jobs failing mid-poll are not yet covered.
+
 ## Aligned Routes
 | Adapter | Method & Path | Failure Fixture |
 | --- | --- | --- |
