@@ -49,14 +49,12 @@ PO_STATES = frozenset(
 # Allowed forward transitions. Manual declarations (shared externally, vendor
 # acknowledged) are never generated from external integration events.
 PO_TRANSITIONS: dict[str, frozenset[str]] = {
-    PO_DRAFT: frozenset({PO_COLLECTING, PO_CANCELLED}),
+    PO_DRAFT: frozenset({PO_COLLECTING, PO_PENDING_OWNER_APPROVAL, PO_CANCELLED}),
     PO_COLLECTING: frozenset(
         {PO_NEEDS_CLARIFICATION, PO_READY_FOR_PRICING, PO_CANCELLED, PO_EXPIRED}
     ),
     PO_NEEDS_CLARIFICATION: frozenset({PO_COLLECTING, PO_READY_FOR_PRICING, PO_CANCELLED}),
-    PO_READY_FOR_PRICING: frozenset(
-        {PO_PRICED, PO_NEEDS_CLARIFICATION, PO_CANCELLED, PO_EXPIRED}
-    ),
+    PO_READY_FOR_PRICING: frozenset({PO_PRICED, PO_NEEDS_CLARIFICATION, PO_CANCELLED, PO_EXPIRED}),
     PO_PRICED: frozenset({PO_PENDING_OWNER_APPROVAL, PO_READY_FOR_PRICING, PO_CANCELLED}),
     PO_PENDING_OWNER_APPROVAL: frozenset(
         {PO_APPROVED, PO_REJECTED, PO_READY_FOR_PRICING, PO_EXPIRED, PO_CANCELLED}
