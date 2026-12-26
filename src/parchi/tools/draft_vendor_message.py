@@ -228,11 +228,7 @@ def draft_vendor_message(
     draft_id: str | None = None,
 ) -> DraftVendorMessageOutput:
     """Render a copy-ready draft only from an owner-approved, current version."""
-    if (
-        entity is None
-        or entity.entity_id != request.entity_id
-        or entity.purpose != request.purpose
-    ):
+    if entity is None or entity.entity_id != request.entity_id or entity.purpose != request.purpose:
         return DraftVendorMessageOutput(
             status="invalid_entity",
             telegram_text=None,

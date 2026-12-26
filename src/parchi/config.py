@@ -40,7 +40,9 @@ class Settings(BaseSettings):
     test_database_url: str = (
         "postgresql+psycopg://parchi_app:parchi_app_local_password@localhost:5433/parchi_test"
     )
-    test_admin_database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5433/parchi_test"
+    test_admin_database_url: str = (
+        "postgresql+psycopg://postgres:postgres@localhost:5433/parchi_test"
+    )
 
     telegram_bot_token: str = ""
     telegram_webhook_secret: str = ""
@@ -314,9 +316,7 @@ class RolesRegistry:
 
 @lru_cache(maxsize=4)
 def get_roles_registry(configs_dir: str | None = None) -> RolesRegistry:
-    return RolesRegistry(
-        load_yaml_config("roles.yaml", Path(configs_dir) if configs_dir else None)
-    )
+    return RolesRegistry(load_yaml_config("roles.yaml", Path(configs_dir) if configs_dir else None))
 
 
 # --------------------------------------------------------------------------

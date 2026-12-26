@@ -17,9 +17,7 @@ _SENSITIVE_KEY_RE = re.compile(
     r"(token|secret|password|passwd|api[_-]?key|authorization|credential|dsn)", re.IGNORECASE
 )
 _BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9._~+/=-]+", re.IGNORECASE)
-_SECRET_PAIR_RE = re.compile(
-    r"(?i)((?:api[_-]?key|token|secret|password)\s*[=:]\s*)[^\s,;\"']+"
-)
+_SECRET_PAIR_RE = re.compile(r"(?i)((?:api[_-]?key|token|secret|password)\s*[=:]\s*)[^\s,;\"']+")
 _DSN_PASSWORD_RE = re.compile(r"(://[^:/@\s]+:)([^@\s]+)(@)")
 
 

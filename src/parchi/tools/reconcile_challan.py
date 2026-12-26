@@ -170,9 +170,7 @@ def reconcile_challan(
             )
         )
 
-    status: Literal[
-        "matched", "discrepancy", "partial_delivery", "needs_confirmation", "blocked"
-    ]
+    status: Literal["matched", "discrepancy", "partial_delivery", "needs_confirmation", "blocked"]
     if any_unconfirmed:
         status = "needs_confirmation"
     elif any_variance:

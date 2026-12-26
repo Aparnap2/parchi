@@ -9,8 +9,12 @@ from parchi.tools.draft_vendor_message import (
 from parchi.tools.schemas import DraftVendorMessageInput
 
 LINES = (
-    VendorMessageLine(item_name="Onion", quantity_text="12 kg", rate_text="₹30/kg", amount_text="₹360"),
-    VendorMessageLine(item_name="Paneer", quantity_text="8 kg", rate_text="₹260/kg", amount_text="₹2,080"),
+    VendorMessageLine(
+        item_name="Onion", quantity_text="12 kg", rate_text="₹30/kg", amount_text="₹360"
+    ),
+    VendorMessageLine(
+        item_name="Paneer", quantity_text="8 kg", rate_text="₹260/kg", amount_text="₹2,080"
+    ),
 )
 
 
@@ -85,7 +89,9 @@ def test_stale_version_blocks_draft() -> None:
 
 
 def test_unapproved_entity_blocked() -> None:
-    out = draft_vendor_message(_request(), _entity(approved_version=None, state="PENDING_OWNER_APPROVAL"))
+    out = draft_vendor_message(
+        _request(), _entity(approved_version=None, state="PENDING_OWNER_APPROVAL")
+    )
     assert out.status == "blocked_not_approved"
 
 

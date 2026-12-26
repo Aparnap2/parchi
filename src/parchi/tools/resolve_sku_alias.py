@@ -60,9 +60,9 @@ def _text_score(query: str, candidate: str) -> float:
     if q_tokens and c_tokens:
         overlap = len(q_tokens & c_tokens) / len(q_tokens | c_tokens)
         if q_tokens <= c_tokens or c_tokens <= q_tokens:
-            overlap = max(overlap, 0.9 * min(len(q_tokens), len(c_tokens)) / max(
-                len(q_tokens), len(c_tokens)
-            ))
+            overlap = max(
+                overlap, 0.9 * min(len(q_tokens), len(c_tokens)) / max(len(q_tokens), len(c_tokens))
+            )
     else:
         overlap = 0.0
     compact_q = q_norm.replace(" ", "")
@@ -117,9 +117,7 @@ def _pack_label_listing(packs: list[PackRecord]) -> str:
     return ", ".join(labels[:-1]) + f" or {labels[-1]}"
 
 
-def _candidate_for(
-    sku: SkuRecord, pack: PackRecord, score: float, reason: str
-) -> SkuCandidate:
+def _candidate_for(sku: SkuRecord, pack: PackRecord, score: float, reason: str) -> SkuCandidate:
     return SkuCandidate(
         sku_id=sku.id,
         pack_id=pack.id,
@@ -176,9 +174,10 @@ def resolve_sku_alias(
             continue
         if alias.approved:
             approved_aliases_by_sku[alias.sku_id].append(alias)
-            if normalize_text(alias.alias_text) == query_norm or compact_text(
-                alias.alias_text
-            ) == query_compact:
+            if (
+                normalize_text(alias.alias_text) == query_norm
+                or compact_text(alias.alias_text) == query_compact
+            ):
                 exact_sku_ids.add(alias.sku_id)
         else:
             provisional_aliases.append(alias)

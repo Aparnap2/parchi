@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from parchi.domain.records import AliasRecord, PackRecord, SkuRecord
 from parchi.tools.resolve_sku_alias import SkuCatalog, resolve_sku_alias
-from parchi.tools.schemas import ResolveSkuAliasInput, RequestedQuantity
+from parchi.tools.schemas import RequestedQuantity, ResolveSkuAliasInput
 
 
 def _catalog() -> SkuCatalog:

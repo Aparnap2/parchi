@@ -106,9 +106,8 @@ def get_vendor_offers(
         matching_packs: set[str] = set()
         for card in applicable_cards:
             for line in card.lines:
-                if (
-                    line.sku_id == item.sku_id
-                    and (line.valid_until is None or line.valid_until >= request.delivery_date)
+                if line.sku_id == item.sku_id and (
+                    line.valid_until is None or line.valid_until >= request.delivery_date
                 ):
                     matching_packs.add(line.pack_id)
         if len(matching_packs) > 1:
@@ -118,9 +117,7 @@ def get_vendor_offers(
             )
 
     if resolution_blocked:
-        return GetVendorOffersOutput(
-            status="needs_pack_resolution", offers=[], warnings=warnings
-        )
+        return GetVendorOffersOutput(status="needs_pack_resolution", offers=[], warnings=warnings)
 
     offers: list[VendorOffer] = []
     for card in applicable_cards:

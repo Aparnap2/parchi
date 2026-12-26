@@ -129,12 +129,14 @@ def test_ambiguous_pack_blocks_pricing(tax_registry, units_registry) -> None:
     request = GetVendorOffersInput(
         outlet_id="outlet_lakeview",
         delivery_date=DELIVERY_DATE,
-        items=[
-            OfferRequestItem(sku_id="sku_oil", requested_base_qty=5000, base_unit="ml")
-        ],
+        items=[OfferRequestItem(sku_id="sku_oil", requested_base_qty=5000, base_unit="ml")],
     )
     out = get_vendor_offers(
-        request, _cards(), outlet_state_code="KA", tax_registry=tax_registry, units_registry=units_registry
+        request,
+        _cards(),
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     assert out.status == "needs_pack_resolution"
     assert out.offers == []
@@ -147,17 +149,25 @@ def test_complete_basket_comparison_and_stale_flag(tax_registry, units_registry)
         delivery_date=DELIVERY_DATE,
         items=[
             OfferRequestItem(
-                sku_id="sku_onion", requested_base_qty=6000, base_unit="g",
+                sku_id="sku_onion",
+                requested_base_qty=6000,
+                base_unit="g",
                 allowed_pack_ids=["pack_onion_1kg"],
             ),
             OfferRequestItem(
-                sku_id="sku_oil", requested_base_qty=5000, base_unit="ml",
+                sku_id="sku_oil",
+                requested_base_qty=5000,
+                base_unit="ml",
                 allowed_pack_ids=["pack_oil_5l"],
             ),
         ],
     )
     out = get_vendor_offers(
-        request, _cards(), outlet_state_code="KA", tax_registry=tax_registry, units_registry=units_registry
+        request,
+        _cards(),
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     assert out.status == "ok"
     assert len(out.offers) == 2
@@ -185,19 +195,27 @@ def test_complete_basket_comparison_and_stale_flag(tax_registry, units_registry)
     assert city.lines[0].delivered_base_qty == 6000.0
 
 
-def test_free_delivery_threshold_applies_after_pack_allocation(tax_registry, units_registry) -> None:
+def test_free_delivery_threshold_applies_after_pack_allocation(
+    tax_registry, units_registry
+) -> None:
     request = GetVendorOffersInput(
         outlet_id="outlet_lakeview",
         delivery_date=DELIVERY_DATE,
         items=[
             OfferRequestItem(
-                sku_id="sku_oil", requested_base_qty=15000, base_unit="ml",
+                sku_id="sku_oil",
+                requested_base_qty=15000,
+                base_unit="ml",
                 allowed_pack_ids=["pack_oil_5l"],
             )
         ],
     )
     out = get_vendor_offers(
-        request, _cards(), outlet_state_code="KA", tax_registry=tax_registry, units_registry=units_registry
+        request,
+        _cards(),
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     sharma = next(o for o in out.offers if o.vendor_id == "vendor_sharma")
     assert sharma.lines[0].pack_count == 3
@@ -211,13 +229,19 @@ def test_unit_conversion_inside_offer_tool(tax_registry, units_registry) -> None
         delivery_date=DELIVERY_DATE,
         items=[
             OfferRequestItem(
-                sku_id="sku_onion", requested_base_qty=12, base_unit="kg",
+                sku_id="sku_onion",
+                requested_base_qty=12,
+                base_unit="kg",
                 allowed_pack_ids=["pack_onion_1kg"],
             )
         ],
     )
     out = get_vendor_offers(
-        request, _cards(), outlet_state_code="KA", tax_registry=tax_registry, units_registry=units_registry
+        request,
+        _cards(),
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     sharma = next(o for o in out.offers if o.vendor_id == "vendor_sharma")
     assert sharma.lines[0].pack_count == 12
@@ -256,18 +280,25 @@ def test_insufficient_stock_not_shown_as_complete(tax_registry, units_registry) 
         delivery_date=DELIVERY_DATE,
         items=[
             OfferRequestItem(
-                sku_id="sku_onion", requested_base_qty=12000, base_unit="g",
+                sku_id="sku_onion",
+                requested_base_qty=12000,
+                base_unit="g",
                 allowed_pack_ids=["pack_onion_1kg"],
             ),
             OfferRequestItem(
-                sku_id="sku_oil", requested_base_qty=5000, base_unit="ml",
+                sku_id="sku_oil",
+                requested_base_qty=5000,
+                base_unit="ml",
                 allowed_pack_ids=["pack_oil_5l"],
             ),
         ],
     )
     out = get_vendor_offers(
-        request, [limited], outlet_state_code="KA",
-        tax_registry=tax_registry, units_registry=units_registry,
+        request,
+        [limited],
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     assert out.status == "ok"
     offer = out.offers[0]
@@ -307,8 +338,11 @@ def test_expired_rate_is_not_used_and_marks_stale(tax_registry, units_registry) 
         items=[OfferRequestItem(sku_id="sku_onion", requested_base_qty=1000, base_unit="g")],
     )
     out = get_vendor_offers(
-        request, [card], outlet_state_code="KA",
-        tax_registry=tax_registry, units_registry=units_registry,
+        request,
+        [card],
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     assert out.status == "no_offers"
     assert out.offers == []
@@ -321,8 +355,11 @@ def test_no_offers_for_unknown_sku(tax_registry, units_registry) -> None:
         items=[OfferRequestItem(sku_id="sku_missing", requested_base_qty=1, base_unit="g")],
     )
     out = get_vendor_offers(
-        request, _cards(), outlet_state_code="KA",
-        tax_registry=tax_registry, units_registry=units_registry,
+        request,
+        _cards(),
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     assert out.status == "no_offers"
     assert out.offers == []
@@ -334,13 +371,18 @@ def test_outlet_specific_rate_card_filter(tax_registry, units_registry) -> None:
         delivery_date=DELIVERY_DATE,
         items=[
             OfferRequestItem(
-                sku_id="sku_oil", requested_base_qty=5000, base_unit="ml",
+                sku_id="sku_oil",
+                requested_base_qty=5000,
+                base_unit="ml",
                 allowed_pack_ids=["pack_oil_5l"],
             )
         ],
     )
     out = get_vendor_offers(
-        request, _cards(), outlet_state_code="KA",
-        tax_registry=tax_registry, units_registry=units_registry,
+        request,
+        _cards(),
+        outlet_state_code="KA",
+        tax_registry=tax_registry,
+        units_registry=units_registry,
     )
     assert {o.vendor_id for o in out.offers} == {"vendor_sharma"}
