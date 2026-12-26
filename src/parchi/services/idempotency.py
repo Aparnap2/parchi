@@ -63,10 +63,11 @@ def finish_telegram_update(
 def mark_update_status(engine: Engine, *, update_row_id: uuid.UUID, status: str) -> None:
     with engine.begin() as connection:
         connection.execute(
-            text(
-                "UPDATE telegram_updates SET processing_status = :status, "
-                "processed_at = CASE WHEN :status = 'processed' THEN now() ELSE processed_at END "
-                "WHERE id = :id"
-            ),
+            text("UPDATE telegram_updates SET processing_status = :status WHERE id = :id"),
             {"status": status, "id": update_row_id},
         )
+        if status == "processed":
+            connection.execute(
+                text("UPDATE telegram_updates SET processed_at = now() WHERE id = :id"),
+                {"id": update_row_id},
+            )

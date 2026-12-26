@@ -34,14 +34,14 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     database_url: str = (
-        "postgresql+psycopg://parchi_app:parchi_app_local_password@localhost:5432/parchi"
+        "postgresql+psycopg://parchi_app:parchi_app_local_password@127.0.0.1:55432/parchi"
     )
-    admin_database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/parchi"
+    admin_database_url: str = "postgresql+psycopg://postgres:postgres@127.0.0.1:55432/parchi"
     test_database_url: str = (
-        "postgresql+psycopg://parchi_app:parchi_app_local_password@localhost:5433/parchi_test"
+        "postgresql+psycopg://parchi_app:parchi_app_test_pw@127.0.0.1:55432/parchi_test"
     )
     test_admin_database_url: str = (
-        "postgresql+psycopg://postgres:postgres@localhost:5433/parchi_test"
+        "postgresql+psycopg://postgres:postgres@127.0.0.1:55432/parchi_test"
     )
 
     telegram_bot_token: str = ""

@@ -122,8 +122,13 @@ def reconcile_challan(
                 diff = rec.invoice_unit_rate_paise - po_line.ordered_rate_paise
                 if diff != 0:
                     variances.append("price_mismatch")
+                    billed_packs = (
+                        Decimal(str(rec.pack_count))
+                        if rec.pack_count > 0 and rec.loose_base_qty == 0
+                        else (current / po_line.pack_base_quantity)
+                    )
                     price_variance_paise = int(
-                        (Decimal(diff) * Decimal(str(rec.pack_count))).quantize(
+                        (Decimal(diff) * billed_packs).quantize(
                             Decimal("1"), rounding=ROUND_HALF_UP
                         )
                     )

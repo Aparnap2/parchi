@@ -112,7 +112,9 @@ def _recompute_state(indent: Indent, lines: list[IndentLine]) -> str:
     return "NEEDS_CLARIFICATION" if unresolved else "READY_FOR_PRICING"
 
 
-def _resolve_line(session: Session, indent: Indent, line: IndentLine) -> None:
+def _resolve_line(
+    session: Session, indent: Indent, line: IndentLine, *, pack_hint: str | None = None
+) -> None:
     catalog = load_sku_catalog(session, indent.organization_id)
     requested_quantity: RequestedQuantity | None = None
     if line.requested_quantity is not None and line.requested_unit:
@@ -125,7 +127,7 @@ def _resolve_line(session: Session, indent: Indent, line: IndentLine) -> None:
         language="mixed",
         expected_category=None,
         requested_quantity=requested_quantity,
-        pack_hint=None,
+        pack_hint=pack_hint,
     )
     result = resolve_sku_alias(request, catalog)
     line.candidates_json = [candidate.model_dump(mode="json") for candidate in result.candidates]
@@ -244,6 +246,25 @@ def get_indent(session: Session, indent_id: uuid.UUID) -> tuple[Indent, list[Ind
     return indent, list_indent_lines(session, indent.id)
 
 
+def active_indent(
+    session: Session, *, organization_id: uuid.UUID, outlet_id: uuid.UUID, business_date: date
+) -> Indent | None:
+    """Return the latest open indent for an outlet's business date."""
+    return (
+        session.execute(
+            select(Indent)
+            .where(
+                Indent.organization_id == organization_id,
+                Indent.outlet_id == outlet_id,
+                Indent.business_date == business_date,
+            )
+            .order_by(Indent.current_version.desc(), Indent.updated_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+
+
 def apply_intent_items(
     session: Session,
     *,
@@ -251,17 +272,22 @@ def apply_intent_items(
     actor: Actor,
     items: list[ParsedIntentItem],
     reason: str = "intake",
+    mode: str = "intake",
+    allow_priced_revision: bool = False,
 ) -> IndentApplyResult:
     """Attach parsed items to an indent (new lines or natural-language revisions).
 
-    Revisions update only referenced lines, keep old revisions immutable and
-    write a new revision version (FR-28..30).
+    Multiple intake messages before the first revision stay in version 1 as a
+    consolidated draft. ``mode="revise"`` (or any edit after a revision exists)
+    increments the version, updates only referenced lines and keeps old
+    revisions immutable (FR-28..30). A post-approval edit supplies
+    ``allow_priced_revision=True`` so the caller can invalidate the PO approval.
     """
     require_permission(actor, "submit_indent")
-    if indent.state in {"PRICED", "CONVERTED"}:
+    if indent.state in {"PRICED", "CONVERTED"} and not allow_priced_revision:
         raise ConflictError("Indent is already priced; start a new indent")
     lines = list_indent_lines(session, indent.id)
-    is_revision = bool(lines)
+    is_revision = bool(lines) and (mode == "revise" or indent.current_version > 1)
     if is_revision:
         indent.current_version += 1
         indent.state = "COLLECTING"
@@ -281,7 +307,7 @@ def apply_intent_items(
             existing.raw_text = item.raw_text
             existing.requested_quantity = item.quantity
             existing.requested_unit = item.unit
-            _resolve_line(session, indent, existing)
+            _resolve_line(session, indent, existing, pack_hint=item.pack_hint)
             continue
         line = IndentLine(
             organization_id=indent.organization_id,
@@ -298,7 +324,7 @@ def apply_intent_items(
         session.add(line)
         lines.append(line)
         session.flush()
-        _resolve_line(session, indent, line)
+        _resolve_line(session, indent, line, pack_hint=item.pack_hint)
         created.append(line)
 
     indent.state = _recompute_state(indent, lines)

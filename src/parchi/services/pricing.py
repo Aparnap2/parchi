@@ -185,6 +185,51 @@ def _offer_preferred(offer: VendorOffer) -> tuple[bool, bool, int, int, str, str
     )
 
 
+def offer_for_vendor_items(
+    session: Session,
+    *,
+    organization_id: uuid.UUID,
+    outlet_id: uuid.UUID,
+    outlet_state_code: str | None,
+    delivery_date: date,
+    items: list[OfferRequestItem],
+    vendor_id: str,
+    itc_eligible: bool | None = None,
+) -> VendorOffer | None:
+    """Recompute a single vendor's basket after a split/reduced item list (EC-23..25)."""
+    if not items:
+        return None
+    request = GetVendorOffersInput(
+        outlet_id=str(outlet_id),
+        delivery_date=delivery_date,
+        basket_mode="allow_split",
+        items=items,
+    )
+    cards = _apply_itc_override(load_rate_cards(session, organization_id), itc_eligible)
+    result = offers_tool(
+        request,
+        cards,
+        outlet_state_code=outlet_state_code,
+        tax_registry=get_tax_registry(),
+        units_registry=get_units_registry(),
+    )
+    return next(
+        (
+            offer
+            for offer in result.offers
+            if offer.vendor_id == vendor_id and offer.covers_all_items
+        ),
+        None,
+    )
+
+
+def split_basket_items(
+    request: GetVendorOffersInput, sku_ids: tuple[str, ...]
+) -> list[OfferRequestItem]:
+    wanted = set(sku_ids)
+    return [item for item in request.items if item.sku_id in wanted]
+
+
 def price_split_basket(
     session: Session,
     *,
