@@ -27,9 +27,7 @@ def main() -> int:
         )
         return 2
     prepare_test_database(admin_url, runtime_url)
-    sys.stdout.write(
-        "test database prepared: migrations applied to head; runtime role activated\n"
-    )
+    sys.stdout.write("test database prepared: migrations applied to head; runtime role activated\n")
     return 0
 
 
