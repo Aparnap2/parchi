@@ -1,7 +1,7 @@
 # 25-Night Synthetic Replay Report
 
-- **Branch / Commit:** `feat/food-cost-control-phase1` / `5a4d829`
-- **Generated (UTC):** `2026-12-28T05:27:11.106599+00:00`
+- **Branch / Commit:** `feat/food-cost-control-phase1` / `2b0e14d`
+- **Generated (UTC):** `2026-12-28T05:41:44.302428+00:00`
 - **Execution mode:** `live_postgres_recorded_providers` (offline; real PostgreSQL 16 + forced RLS)
 - **Command:** `parchi replay --suite nights_25 --itc-eligible false`
 - **Release gate:** **`PASS`**

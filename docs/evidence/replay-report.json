@@ -1,7 +1,7 @@
 {
   "benchmark_version": "1.1",
-  "generated_at_utc": "2026-12-28T05:26:38.484625+00:00",
-  "commit_sha": "f3eeae5",
+  "generated_at_utc": "2026-12-28T05:41:03.456701+00:00",
+  "commit_sha": "2ea0af3",
   "python_version": "3.12.11",
   "mode": "live_postgres_recorded_providers",
   "suite": "nights_25",
@@ -163,7 +163,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "4625e058a720bbf1"
+      "digest": "4be7fef29054c00b"
     },
     {
       "night_id": "C03",
@@ -195,7 +195,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "6f967a163a0e5f9c"
+      "digest": "88c97e88545ca08b"
     },
     {
       "night_id": "C05",
@@ -211,7 +211,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "e9d372574ca6c6fc"
+      "digest": "bcf089eac4ca9368"
     },
     {
       "night_id": "C06",
@@ -227,7 +227,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "9b22b819e4475222"
+      "digest": "20d49e371d34df79"
     },
     {
       "night_id": "C07",
@@ -291,7 +291,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "1d585e24998d78bc"
+      "digest": "aa92bb7c5ee33588"
     },
     {
       "night_id": "C11",
@@ -323,7 +323,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "85370d04f579df86"
+      "digest": "54bceebd3e847e2f"
     },
     {
       "night_id": "C13",
@@ -339,7 +339,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "6d1ccc5f1e2cb172"
+      "digest": "29a515d24fcc9ef5"
     },
     {
       "night_id": "C14",
@@ -355,7 +355,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "a60de125a7e5ccb7"
+      "digest": "1cd329e08322efec"
     },
     {
       "night_id": "C15",
@@ -371,7 +371,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "f8ef6156f86e6236"
+      "digest": "239fc619a8906677"
     },
     {
       "night_id": "E01",
@@ -483,7 +483,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "0e84b9bed95827fd"
+      "digest": "84cac33c7706fa3e"
     },
     {
       "night_id": "E08",
@@ -515,7 +515,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "cbffe58f9429841f"
+      "digest": "6de7b24b36d15745"
     },
     {
       "night_id": "E10",
@@ -531,7 +531,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "0251b3c658b03771"
+      "digest": "69f0465c4f035200"
     }
   ]
 }

@@ -1,8 +1,8 @@
 # Verification Evidence
 
 - **Branch:** `feat/food-cost-control-phase1`
-- **Commit:** `5a4d829`
-- **Generated (UTC):** `2026-12-28T05:27:11.106599+00:00`
+- **Commit:** `2b0e14d`
+- **Generated (UTC):** `2026-12-28T05:41:44.302428+00:00`
 - **Execution mode:** offline (real PostgreSQL 16 + recorded providers)
 - **Python:** `3.12.11`
 - **PostgreSQL:** `PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit`
@@ -11,7 +11,7 @@
 ## Command Results
 | Check | Command | Result |
 | --- | --- | --- |
-| Pytest suite | `uv run pytest -q` | `199` tests, `0` failed/errored ([pytest-report.html](pytest-report.html)) |
+| Pytest suite | `uv run pytest -q` | `200` tests, `0` failed/errored ([pytest-report.html](pytest-report.html)) |
 | Ruff lint | `uv run ruff check src migrations tests scripts` | `All checks passed!` |
 | mypy strict | `uv run mypy src` | `Success: no issues found in 60 source files` |
 | Scope guard | `uv run python scripts/check_scope.py` | `SCOPE OK: Telegram-only MVP boundaries intact` |
@@ -24,7 +24,7 @@
 ```text
 .......................................ss............................... [ 36%]
 ........................................................................ [ 72%]
-.......................................................                  [100%]
+........................................................                 [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.12/site-packages/starlette/testclient.py:45
   /home/aparna/Desktop/parchi/.venv/lib/python3.12/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
