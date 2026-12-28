@@ -1,6 +1,120 @@
 {
   "components": {
     "schemas": {
+      "AnomalyReviewResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "anomaly_status": {
+            "title": "Anomaly Status",
+            "type": "string"
+          },
+          "baseline_version": {
+            "title": "Baseline Version",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "review_status": {
+            "title": "Review Status",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          }
+        },
+        "required": [
+          "id",
+          "observation_id",
+          "anomaly_status",
+          "review_status",
+          "baseline_version",
+          "reviewed_at",
+          "review_note"
+        ],
+        "title": "AnomalyReviewResponse",
+        "type": "object"
+      },
+      "ClassifySettlementApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "payment_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatusEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purchase_order_id": {
+            "format": "uuid",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "settlement_channel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettlementChannelEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "purchase_order_id"
+        ],
+        "title": "ClassifySettlementApiRequest",
+        "type": "object"
+      },
       "DishIngredientInput": {
         "additionalProperties": false,
         "properties": {
@@ -597,6 +711,16 @@
         "title": "OfferRequestItem",
         "type": "object"
       },
+      "PaymentStatusEnum": {
+        "enum": [
+          "unpaid",
+          "partially_paid",
+          "paid",
+          "unknown"
+        ],
+        "title": "PaymentStatusEnum",
+        "type": "string"
+      },
       "ReconcileChallanApiRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1006,6 +1130,48 @@
         "title": "ResolveSkuAliasOutput",
         "type": "object"
       },
+      "ReviewAnomalyApiRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "anomaly_id_prefix": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "minLength": 8,
+                "pattern": "^[0-9a-fA-F-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anomaly Id Prefix"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "outlet_id": {
+            "format": "uuid",
+            "title": "Outlet Id",
+            "type": "string"
+          },
+          "telegram_user_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Telegram User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "telegram_user_id",
+          "outlet_id",
+          "note"
+        ],
+        "title": "ReviewAnomalyApiRequest",
+        "type": "object"
+      },
       "SelectedSkuPack": {
         "additionalProperties": false,
         "properties": {
@@ -1033,6 +1199,70 @@
           "base_unit"
         ],
         "title": "SelectedSkuPack",
+        "type": "object"
+      },
+      "SettlementChannelEnum": {
+        "enum": [
+          "direct_bank",
+          "cash",
+          "upi",
+          "aggregator_payout_offset",
+          "vendor_credit",
+          "unknown"
+        ],
+        "title": "SettlementChannelEnum",
+        "type": "string"
+      },
+      "SettlementClassificationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "classification_source": {
+            "title": "Classification Source",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "override_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Note"
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatusEnum"
+          },
+          "purchase_order_id": {
+            "format": "uuid",
+            "title": "Purchase Order Id",
+            "type": "string"
+          },
+          "settlement_channel": {
+            "$ref": "#/components/schemas/SettlementChannelEnum"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purchase_order_id",
+          "settlement_channel",
+          "classification_source",
+          "payment_status",
+          "override_note",
+          "updated_at"
+        ],
+        "title": "SettlementClassificationResponse",
         "type": "object"
       },
       "SimulateDishMarginApiRequest": {
@@ -1374,6 +1604,82 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/anomalies/review": {
+      "post": {
+        "operationId": "review_anomaly_api_v1_anomalies_review_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnomalyApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Review Anomaly"
+      }
+    },
     "/api/v1/exports/monthly": {
       "post": {
         "operationId": "monthly_export_api_v1_exports_monthly_post",
@@ -1428,6 +1734,82 @@
           }
         },
         "summary": "Monthly Export"
+      }
+    },
+    "/api/v1/purchases/settlement": {
+      "post": {
+        "operationId": "classify_settlement_api_v1_purchases_settlement_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-internal-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassifySettlementApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementClassificationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Classify Settlement"
       }
     },
     "/api/v1/tools/draft_vendor_message": {

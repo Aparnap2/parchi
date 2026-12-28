@@ -52,6 +52,11 @@ from parchi.services.callbacks import (
     consume_callback_token,
     issue_callback_token,
 )
+from parchi.services.landed_cost import (
+    RecordedAnomaly,
+    record_confirmed_reconciliation_observations,
+)
+from parchi.services.settlements import ensure_purchase_settlement
 from parchi.storage.local import DocumentStorage
 from parchi.tools.draft_vendor_message import (
     VendorMessageEntity,
@@ -105,6 +110,7 @@ class ConfirmationResult:
     output: ReconcileChallanOutput
     lines: list[ChallanReconciliationLine]
     already_confirmed: bool = False
+    anomalies: tuple[RecordedAnomaly, ...] = ()
 
 
 def validate_document(content_type: str | None, document: bytes) -> str:
@@ -945,7 +951,18 @@ def confirm_and_reconcile(
             "price_variance_paise": price_variance_paise,
         },
     )
-    return ConfirmationResult(reconciliation=recon, output=output, lines=persisted)
+    ensure_purchase_settlement(session, actor=actor, purchase_order_id=po.id)
+    recorded = record_confirmed_reconciliation_observations(
+        session,
+        actor=actor,
+        reconciliation=recon,
+    )
+    return ConfirmationResult(
+        reconciliation=recon,
+        output=output,
+        lines=persisted,
+        anomalies=tuple(recorded),
+    )
 
 
 def apply_manual_correction(

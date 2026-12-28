@@ -92,3 +92,59 @@ requirements:
       - replay/fixtures/clean/C01.json
       - replay/fixtures/exceptions/E01.json
     severity: high
+  - id: FCF-A-001
+    description: Purchase settlement classification is separate from value/GST/payment, defaults from vendor, overrides per purchase, and never treats payout offset as commission
+    implementation:
+      - src/parchi/domain/settlement.py
+      - src/parchi/services/settlements.py
+      - migrations/versions/0003_food_cost_controls.py
+    tests:
+      - tests/unit/test_settlement.py
+      - tests/integration/test_food_cost_controls_pg.py
+      - tests/security/test_food_cost_http_authz.py
+    severity: critical
+
+  - id: FCF-C-001
+    description: Deterministic landed-cost anomaly detection with versioned thresholds, persisted evidence, insufficient_data never invented, and review-only behavior
+    implementation:
+      - src/parchi/domain/landed_cost_anomaly.py
+      - src/parchi/services/landed_cost.py
+      - configs/landed_cost_anomaly.yaml
+    tests:
+      - tests/unit/test_landed_cost_anomaly.py
+      - tests/unit/test_anomaly_config.py
+      - tests/integration/test_food_cost_controls_pg.py
+    severity: critical
+
+  - id: FCF-F-001
+    description: Monthly sku_landed_cost_drift_YYYY_MM.csv export with documented columns, integer paise, missing-vs-zero distinction, source refs, and latest reconciliation only
+    implementation:
+      - src/parchi/services/exports.py
+      - configs/export_profiles/default.yaml
+      - docs/exports.md
+    tests:
+      - tests/integration/test_food_cost_controls_pg.py
+      - tests/integration/test_workflows_pg.py
+    severity: critical
+
+  - id: FCF-SEC-001
+    description: Forced RLS, RBAC, strict HTTP validation, and append-only audit for settlement/anomaly tables and endpoints
+    implementation:
+      - migrations/versions/0003_food_cost_controls.py
+      - src/parchi/api/app.py
+      - configs/roles.yaml
+    tests:
+      - tests/db/test_rls_isolation.py
+      - tests/security/test_food_cost_http_authz.py
+    severity: critical
+
+  - id: LIVE-001
+    description: Opt-in real Sarvam LLM tests bounded to two calls, skipped unless enabled, and separated from offline make verify
+    implementation:
+      - src/parchi/providers/sarvam.py
+      - tests/live/test_sarvam_live.py
+      - .github/workflows/ci.yml
+    tests:
+      - tests/contracts/test_sarvam_adapters.py
+      - tests/unit/test_ci_workflow.py
+    severity: high

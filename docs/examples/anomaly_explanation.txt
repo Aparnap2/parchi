@@ -1,0 +1,14 @@
+Synthetic example generated from examples/seed.json purchase history
+SKU: CHICKEN | outlet: Lakeview Kitchen | vendor: Fresh Farm Traders
+History: 3 x 2026-11 buys at 4000 paise/kg | Spike: 2026-12-10 at 6000 paise/kg
+
+Detector explanation:
+Landed-cost increase: Current landed cost ₹0.06 per g vs trailing median ₹0.04 per g (3 observations: 4, 4, 4 paise); change +2 paise (50.00%); basis GST 0 bps / ITC ineligible / invoice_tax_exclusive; threshold 25.00%. No price, invoice or dispute was changed automatically.
+
+Telegram /anomalies digest:
+LANDED-COST ANOMALIES
+
+- 424b3da7 | 2026-12-10 | CHICKEN Fresh Farm Traders | price_increase | current ₹0.06/g vs median ₹0.04 (3 obs) | UNREVIEWED
+  Landed-cost increase: Current landed cost ₹0.06 per g vs trailing median ₹0.04 per g (3 observations: 4, 4, 4 paise); change +2 paise (50.00%); basis GST 0 bps / ITC ineligible / invoice_tax_exclusive; threshold 25.00%. No price, invoice or dispute was changed automatically.
+
+Use /review_anomaly <note> to acknowledge the latest unreviewed anomaly.
