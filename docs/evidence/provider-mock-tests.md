@@ -4,7 +4,7 @@
 - **WireMock mappings:** `mocks/wiremock/mappings/*.json`
 - **Mode:** Live local HTTP container smoke test against the **real** `SarvamHttpClient` adapters (no live Sarvam API calls).
 
-> **Honest note:** All current Mockoon, WireMock, and `mocks/recorded/fixtures.json` responses are **hand-authored synthetic fixtures**, not recordings from live `api.sarvam.ai` traffic. `make mocks` enforces exact Mockoon route parity against `Sarvam*` adapters and runs `tests/contracts/test_sarvam_adapters.py` (`429 → 200` retry recovery, `500` exhausted retries, `401` fail-fast, read timeout, malformed JSON, extra schema fields, OCR `queued → failed` & stuck timeout, empty STT transcript). CI does not yet boot Mockoon/WireMock containers.
+> **Honest note:** All current Mockoon, WireMock, and `mocks/recorded/fixtures.json` responses are **hand-authored synthetic fixtures**, not recordings from live `api.sarvam.ai` traffic. Live Sarvam LLM checks are opt-in and documented separately in [live-llm-tests.md](live-llm-tests.md); mock mode keeps `/v2/chat/completions` route parity while live LLM uses `/v1/chat/completions` JSON-object mode. `make mocks` enforces exact Mockoon route parity against `Sarvam*` adapters and runs `tests/contracts/test_sarvam_adapters.py` (`429 → 200` retry recovery, `500` exhausted retries, `401` fail-fast, read timeout, malformed JSON, extra schema fields, OCR `queued → failed` & stuck timeout, empty STT transcript). CI does not yet boot Mockoon/WireMock containers.
 
 ## Aligned Routes
 | Adapter | Method & Path | Failure Fixture |

@@ -34,3 +34,7 @@ columns:
   - { field: itc_status, header: ITCStatus }
   - { field: recoverable_tax_amount, header: RecoverableTaxAmount }
   - { field: currency, header: Currency }
+  - { field: settlement_channel, header: SettlementChannel }
+  - { field: settlement_source, header: SettlementSource }
+  - { field: payment_status, header: PaymentStatus }
+  - { field: settlement_note, header: SettlementNote }

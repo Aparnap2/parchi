@@ -7,7 +7,7 @@ import io
 import json
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
@@ -24,6 +24,8 @@ from parchi.db.models import (
     ChallanReconciliationLine,
     Delivery,
     ExportJob,
+    LandedCostAnomalyEvidence,
+    LandedCostObservation,
     Outlet,
     PurchaseOrder,
     PurchaseOrderLine,
@@ -31,8 +33,10 @@ from parchi.db.models import (
     SkuPack,
     Vendor,
 )
+from parchi.domain.landed_cost_anomaly import REVIEW_REQUIRED_STATUSES
 from parchi.errors import AuthorizationError, NotFoundError, ValidationError
 from parchi.services.auth import Actor, require_permission
+from parchi.services.settlements import effective_settlement_summary
 
 POS_HEADERS = [
     "DocumentDate",
@@ -62,6 +66,10 @@ POS_HEADERS = [
     "ITCStatus",
     "RecoverableTaxAmount",
     "Currency",
+    "SettlementChannel",
+    "SettlementSource",
+    "PaymentStatus",
+    "SettlementNote",
 ]
 VARIANCE_HEADERS = [
     "Outlet",
@@ -82,7 +90,39 @@ VARIANCE_HEADERS = [
     "ConfirmationStatus",
     "OwnerReviewStatus",
 ]
-ACCOUNTING_SCHEMA_VERSION = "1.0"
+ACCOUNTING_SCHEMA_VERSION = "1.1"
+POS_SCHEMA_VERSION = "1.1"
+DRIFT_SCHEMA_VERSION = "1.0"
+DRIFT_HEADERS = [
+    "outlet_id",
+    "business_month",
+    "sku_id",
+    "sku_name",
+    "canonical_unit",
+    "vendor_id",
+    "vendor_name",
+    "current_landed_cost_per_unit_paise",
+    "previous_landed_cost_per_unit_paise",
+    "absolute_change_paise",
+    "percentage_change",
+    "GST_rate",
+    "ITC_status",
+    "price_basis",
+    "current_observation_count",
+    "previous_observation_count",
+    "anomaly_status",
+    "review_status",
+    "baseline_version",
+    "current_source_refs",
+    "previous_source_refs",
+]
+EXPORT_SCHEMA_VERSIONS = {
+    "pos_purchase_import": POS_SCHEMA_VERSION,
+    "accounting_purchase": ACCOUNTING_SCHEMA_VERSION,
+    "challan_variance": "1.0",
+    "audit_events": "1.0",
+    "sku_landed_cost_drift": DRIFT_SCHEMA_VERSION,
+}
 
 
 @dataclass(frozen=True)
@@ -310,6 +350,9 @@ def export_pos_purchase_import_csv(
         total = taxable_paise + cgst + sgst + igst
         total_gst = cgst + sgst + igst
         recoverable = _recoverable_tax(total_gst, fact.po_line.itc_status)
+        settlement_channel, settlement_source, payment_status, settlement_note = (
+            effective_settlement_summary(session, fact.po)
+        )
         row = {
             "document_date": fact.delivery.delivery_date.isoformat(),
             "document_type": "purchase_invoice",
@@ -338,6 +381,10 @@ def export_pos_purchase_import_csv(
             "itc_status": fact.po_line.itc_status,
             "recoverable_tax_amount": _inr(recoverable),
             "currency": fact.po.currency,
+            "settlement_channel": settlement_channel,
+            "settlement_source": settlement_source,
+            "payment_status": payment_status,
+            "settlement_note": settlement_note,
         }
         writer.writerow([_csv_safe(row.get(str(column["field"]), "")) for column in columns])
         rows += 1
@@ -424,6 +471,9 @@ def export_accounting_purchase_json(
                     "ordered_rate_paise": line.ordered_rate_paise,
                 }
             )
+        settlement_channel, settlement_source, payment_status, settlement_note = (
+            effective_settlement_summary(session, first.po)
+        )
         documents.append(
             {
                 "schema_version": ACCOUNTING_SCHEMA_VERSION,
@@ -460,6 +510,12 @@ def export_accounting_purchase_json(
                     "gst_total_paise": total_gst,
                     "gross_cash_cost_paise": total_gross,
                     "economic_landed_cost_paise": total_economic,
+                },
+                "settlement": {
+                    "channel": settlement_channel,
+                    "source": settlement_source,
+                    "payment_status": payment_status,
+                    "override_note": settlement_note,
                 },
                 "reconciliation": {
                     "status": first.recon.state.lower(),
@@ -614,6 +670,272 @@ def export_audit_events_jsonl(
     )
 
 
+def _month_start(value: date) -> date:
+    return date(value.year, value.month, 1)
+
+
+def _previous_month_start(value: date) -> date:
+    first = _month_start(value)
+    return (first - timedelta(days=1)).replace(day=1)
+
+
+def _month_bounds(month_start: date) -> tuple[date, date]:
+    next_month = (month_start.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return month_start, next_month - timedelta(days=1)
+
+
+def _median_paise(values: list[int]) -> int:
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2 == 1:
+        return ordered[middle]
+    return _round_paise(Decimal(ordered[middle - 1] + ordered[middle]) / Decimal(2))
+
+
+def _percentage_change_text(current: int, previous: int) -> str:
+    if previous == 0:
+        return ""
+    pct = (Decimal(current - previous) * Decimal(100) / Decimal(previous)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return f"{pct:.2f}"
+
+
+def _gst_rate_text(gst_rate_bps: int) -> str:
+    rate = (Decimal(gst_rate_bps) / Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return f"{rate:.2f}"
+
+
+def _observation_row_context(
+    observation: LandedCostObservation,
+) -> tuple[uuid.UUID, uuid.UUID, str, uuid.UUID, int, str, str]:
+    return (
+        observation.outlet_id,
+        observation.sku_id,
+        observation.canonical_unit,
+        observation.vendor_id,
+        observation.gst_rate_bps,
+        observation.itc_status,
+        observation.price_basis,
+    )
+
+
+def _choose_drift_evidence(
+    rows: list[LandedCostAnomalyEvidence],
+) -> LandedCostAnomalyEvidence | None:
+    if not rows:
+        return None
+    order_key = lambda row: (row.created_at, str(row.id))  # noqa: E731
+    review = [row for row in rows if row.anomaly_status in REVIEW_REQUIRED_STATUSES]
+    if review:
+        return max(review, key=order_key)
+    abnormal = [row for row in rows if row.anomaly_status != "normal"]
+    if abnormal:
+        return max(abnormal, key=order_key)
+    return max(rows, key=order_key)
+
+
+def export_sku_landed_cost_drift_csv(
+    session: Session,
+    *,
+    actor: Actor,
+    outlet_id: uuid.UUID,
+    period_start: date,
+    period_end: date,
+) -> ExportPayload:
+    """Export F: monthly landed-cost drift with persisted anomaly/review evidence.
+
+    Current values are the integer-paise median of confirmed observations in
+    the business month. Previous values are the prior calendar month's median
+    for the same SKU/canonical-unit/outlet/vendor/tax-basis context. Missing
+    values are emitted as empty cells; a real zero is emitted as ``0``.
+    """
+    require_permission(actor, "export_purchase_data")
+    outlet = session.get(Outlet, outlet_id)
+    if outlet is None or outlet.organization_id != actor.organization_id:
+        raise AuthorizationError("Outlet is not available to this organization")
+
+    previous_month = _previous_month_start(period_start)
+    fetch_start = previous_month
+    observations = (
+        session.execute(
+            select(LandedCostObservation)
+            .where(
+                LandedCostObservation.organization_id == actor.organization_id,
+                LandedCostObservation.outlet_id == outlet_id,
+                LandedCostObservation.observed_on >= fetch_start,
+                LandedCostObservation.observed_on <= period_end,
+            )
+            .order_by(
+                LandedCostObservation.observed_on,
+                LandedCostObservation.created_at,
+                LandedCostObservation.id,
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if observations:
+        delivery_ids = {row.delivery_id for row in observations}
+        version_rows = session.execute(
+            select(ChallanReconciliation.delivery_id, ChallanReconciliation.version).where(
+                ChallanReconciliation.organization_id == actor.organization_id,
+                ChallanReconciliation.delivery_id.in_(delivery_ids),
+            )
+        ).all()
+        latest_version: dict[uuid.UUID, int] = {}
+        for delivery_id, version in version_rows:
+            if version > latest_version.get(delivery_id, 0):
+                latest_version[delivery_id] = int(version)
+        observations = [
+            row
+            for row in observations
+            if row.reconciliation_version == latest_version.get(row.delivery_id)
+        ]
+    observation_ids = [row.id for row in observations]
+    evidence_rows: list[LandedCostAnomalyEvidence] = []
+    if observation_ids:
+        evidence_rows = list(
+            session.execute(
+                select(LandedCostAnomalyEvidence).where(
+                    LandedCostAnomalyEvidence.organization_id == actor.organization_id,
+                    LandedCostAnomalyEvidence.observation_id.in_(observation_ids),
+                )
+            )
+            .scalars()
+            .all()
+        )
+    evidence_by_observation = {row.observation_id: row for row in evidence_rows}
+
+    outlet_by_id = {outlet.id: outlet}
+    sku_by_id = {
+        sku.id: sku
+        for sku in session.execute(
+            select(Sku).where(
+                Sku.organization_id == actor.organization_id,
+                Sku.id.in_({row.sku_id for row in observations}),
+            )
+        )
+        .scalars()
+        .all()
+    }
+    vendor_by_id = {
+        vendor.id: vendor
+        for vendor in session.execute(
+            select(Vendor).where(
+                Vendor.organization_id == actor.organization_id,
+                Vendor.id.in_({row.vendor_id for row in observations}),
+            )
+        )
+        .scalars()
+        .all()
+    }
+
+    by_month_context: dict[
+        tuple[str, tuple[uuid.UUID, uuid.UUID, str, uuid.UUID, int, str, str]],
+        list[LandedCostObservation],
+    ] = {}
+    for row in observations:
+        month_key = row.observed_on.strftime("%Y-%m")
+        by_month_context.setdefault((month_key, _observation_row_context(row)), []).append(row)
+
+    target_months = sorted(
+        {
+            month
+            for (month, _context) in by_month_context
+            if _month_start(period_start)
+            <= _month_start(date.fromisoformat(f"{month}-01"))
+            <= _month_start(period_end)
+        }
+    )
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(DRIFT_HEADERS)
+    rows_written = 0
+    for month_key in target_months:
+        current_items = sorted(
+            (
+                (context, obs_rows)
+                for (month, context), obs_rows in by_month_context.items()
+                if month == month_key
+            ),
+            key=lambda item: (
+                str(item[0][0]),
+                str(item[0][1]),
+                str(item[0][3]),
+                item[0][2],
+                item[0][4],
+                item[0][5],
+                item[0][6],
+            ),
+        )
+        current_month_start = date.fromisoformat(f"{month_key}-01")
+        prev_month_key = _previous_month_start(current_month_start).strftime("%Y-%m")
+        for context, current_rows in current_items:
+            outlet_id_ctx, sku_id_ctx, canonical_unit, vendor_id_ctx, gst_bps, itc, basis = context
+            previous_rows = by_month_context.get((prev_month_key, context), [])
+            current_costs = [row.landed_cost_per_unit_paise for row in current_rows]
+            current_median = _median_paise(current_costs)
+            if previous_rows:
+                previous_costs = [row.landed_cost_per_unit_paise for row in previous_rows]
+                previous_median: int | None = _median_paise(previous_costs)
+            else:
+                previous_median = None
+            absolute_change: int | None = (
+                current_median - previous_median if previous_median is not None else None
+            )
+            percentage_change = (
+                _percentage_change_text(current_median, previous_median)
+                if previous_median is not None
+                else ""
+            )
+            current_evidence = [
+                evidence_by_observation[row.id]
+                for row in current_rows
+                if row.id in evidence_by_observation
+            ]
+            chosen = _choose_drift_evidence(current_evidence)
+            anomaly_status = chosen.anomaly_status if chosen is not None else "insufficient_data"
+            review_status = chosen.review_status if chosen is not None else "NOT_REQUIRED"
+            baseline_version = chosen.baseline_version if chosen is not None else ""
+            sku = sku_by_id.get(sku_id_ctx)
+            vendor = vendor_by_id.get(vendor_id_ctx)
+            outlet_row = outlet_by_id.get(outlet_id_ctx)
+            row_values: list[Any] = [
+                str(outlet_id_ctx),
+                month_key,
+                str(sku_id_ctx),
+                sku.canonical_name if sku else "",
+                canonical_unit,
+                str(vendor_id_ctx),
+                vendor.vendor_name if vendor else "",
+                str(current_median),
+                "" if previous_median is None else str(previous_median),
+                "" if absolute_change is None else str(absolute_change),
+                percentage_change,
+                _gst_rate_text(gst_bps),
+                itc,
+                basis,
+                str(len(current_rows)),
+                str(len(previous_rows)),
+                anomaly_status,
+                review_status,
+                baseline_version,
+                ";".join(sorted({row.source_ref for row in current_rows})),
+                ";".join(sorted({row.source_ref for row in previous_rows})),
+            ]
+            if outlet_row is None:
+                continue
+            writer.writerow([_csv_safe(cell) for cell in row_values])
+            rows_written += 1
+    return ExportPayload(
+        filename=(f"sku_landed_cost_drift_{period_start.year:04d}_{period_start.month:02d}.csv"),
+        content=output.getvalue(),
+        content_type="text/csv; charset=utf-8",
+        row_count=rows_written,
+    )
+
+
 def export_monthly_pack(
     session: Session,
     *,
@@ -623,7 +945,7 @@ def export_monthly_pack(
     period_end: date,
     output_dir: Path,
 ) -> list[ExportJob]:
-    """Generate all four exports and persist export job metadata."""
+    """Generate all monthly exports (including landed-cost drift) and persist metadata."""
     require_permission(actor, "export_purchase_data")
     outlet = session.get(Outlet, outlet_id)
     if outlet is None or outlet.organization_id != actor.organization_id:
@@ -661,6 +983,16 @@ def export_monthly_pack(
             ),
         ),
         (
+            "sku_landed_cost_drift",
+            export_sku_landed_cost_drift_csv(
+                session,
+                actor=actor,
+                outlet_id=outlet_id,
+                period_start=period_start,
+                period_end=period_end,
+            ),
+        ),
+        (
             "audit_events",
             export_audit_events_jsonl(
                 session,
@@ -687,7 +1019,7 @@ def export_monthly_pack(
             payload_meta={
                 "filename": payload.filename,
                 "content_type": payload.content_type,
-                "schema_version": ACCOUNTING_SCHEMA_VERSION,
+                "schema_version": EXPORT_SCHEMA_VERSIONS[export_type],
                 "profile": "default" if export_type == "pos_purchase_import" else None,
             },
         )

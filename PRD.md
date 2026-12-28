@@ -4300,6 +4300,60 @@ The MVP is ready for public release only after all requirements below pass.
 
 ---
 
+# 14A. Phase 1 Food-Cost Controls Addendum (2026-12-28)
+
+This addendum extends the completed MVP with deterministic, review-only controls. It preserves all explicit non-goals (no dashboard, WhatsApp, vendor portal, automatic ordering/payment/dispute).
+
+## 14A.1 Scope: A + C + F
+
+1. **FCF-A — Purchase settlement classification**
+   - Store settlement per purchase in `purchase_settlements` with channel enum `direct_bank`, `cash`, `upi`, `aggregator_payout_offset`, `vendor_credit`, `unknown`; payment status `unpaid`, `partially_paid`, `paid`, `unknown`; source `vendor_default`, `per_purchase_override`, `default_unknown`.
+   - Vendor default channel lives on `vendors.default_settlement_channel`; per-purchase overrides win and are audited.
+   - Preserve purchase value, GST, ITC, and payment status independently. `aggregator_payout_offset` is never interpreted as commission.
+   - Include settlement columns in POS export (schema 1.1) and accounting export (schema 1.1).
+   - Telegram: `/settlement [channel] [payment_status] [note]`; HTTP: `POST /api/v1/purchases/settlement`. Permission: `classify_purchase_settlement` (owner, accountant).
+
+2. **FCF-C — Deterministic landed-cost anomaly detection**
+   - On confirmed reconciliation, persist canonical-unit observations in `landed_cost_observations` (unique source reference, latest reconciliation version only for use).
+   - Pure domain comparison against trailing median for the same SKU / canonical unit / outlet / vendor / GST rate / ITC status / price basis.
+   - Statuses: `normal`, `price_increase`, `price_decrease`, `suspicious_low_cost`, `insufficient_data`, `incompatible_basis`, `pack_size_mismatch`, `canonical_unit_mismatch`.
+   - Thresholds: initial 25%, minimum observations 3, trailing window 12, max age 90 days, suspicious-low below 20%, optional absolute threshold; versioned in `configs/landed_cost_anomaly.yaml` with SKU overrides for `PANEER` and `GHEE`. Every evidence row stores `baseline_version`, comparison values, and explanation.
+   - `insufficient_data` never fabricates an estimate. Detection never changes prices, rejects invoices, or creates disputes/credit notes.
+   - Review required evidence is persisted and audited. Telegram: `/anomalies`, `/review_anomaly [id_prefix] <note>`; HTTP: `POST /api/v1/anomalies/review`. Permission: `review_landed_cost_anomaly` (owner, accountant).
+   - Explainable text includes current cost, trailing median, sample count, absolute/percentage change, tax/ITC/basis context, threshold, and explicit no-action statement.
+
+3. **FCF-F — Monthly SKU landed-cost drift export**
+   - New export `sku_landed_cost_drift_YYYY_MM.csv` (schema 1.0) added to the monthly pack (now 5 jobs).
+   - Exact columns and semantics in [docs/exports.md](docs/exports.md); integer paise, no binary float, missing vs zero distinguished, source refs included, tax/basis incompatible rows never compared, latest reconciliation version only.
+   - Requires `export_purchase_data`, outlet within actor organization.
+
+## 14A.2 Schema, security, and audit
+
+- Alembic migration `0003_food_cost_controls`: adds 3 tenant tables and 1 vendor column with CHECK/FK/unique/index constraints and downgrade.
+- Forced RLS enabled on all new tenant tables (34 total); runtime role remains least-privilege `parchi_app`.
+- New permissions granted only to owner and accountant in `configs/roles.yaml`.
+- Settlement changes, anomaly detections, and anomaly reviews append audit events.
+- HTTP endpoints require internal API key, allowlisted user, RBAC permission, and strict Pydantic v2 request bodies (`extra="forbid"`).
+
+## 14A.3 Testing and evidence
+
+- Unit/domain tests for settlement validation, anomaly thresholds/statuses, baseline digest/config overrides.
+- Real PostgreSQL integration/E2E tests for settlement defaults/overrides/monetary invariance/RBAC/cross-tenant isolation; anomaly lifecycle/evidence/audit/review; drift CSV exact schema/rows/missing-vs-zero/tax separation/latest-version filtering/monthly pack inclusion.
+- HTTP security tests for 401/403/422 strict-validation/cross-tenant/404 repeated review.
+- Forced-RLS isolation test for all three new tables.
+- 25-night replay remains exactly 25 nights (15 clean / 10 exception) and now injects 43 faults (clean observations 26); gate thresholds unchanged.
+- Opt-in real Sarvam LLM tests (`tests/live/`, `make test-live-llm`) make at most two real LLM calls; default `make verify` stays deterministic and offline; CI adds a credential-gated `live-llm` job that skips cleanly when `SARVAM_API_KEY` is absent.
+- Documentation/evidence: `docs/food-cost-controls.md`, `docs/exports.md`, `docs/commands.md`, ADR 0002, synthetic examples under `docs/examples/`, updated traceability/evidence.
+
+## 14A.4 Explicit non-goals / limitations
+
+- No automatic price changes, PO rejection, vendor dispute, or credit-note issuance from anomaly detection.
+- No commission calculation from `aggregator_payout_offset`.
+- No dashboard/UI beyond Telegram commands and exports.
+- Live OCR/STT accuracy, real human owner review time, production load, and provider cost remain unverified.
+
+---
+
 # 15. Final Product Decisions
 
 The following choices are fixed for the MVP.

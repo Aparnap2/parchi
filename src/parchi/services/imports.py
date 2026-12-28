@@ -28,6 +28,7 @@ from parchi.db.models import (
     VendorRateCard,
     VendorRateCardLine,
 )
+from parchi.domain.settlement import validate_settlement_channel
 from parchi.errors import ValidationError
 from parchi.tools.resolve_sku_alias import normalize_text
 
@@ -266,6 +267,10 @@ def seed_restaurant(session: Session, payload: dict[str, Any]) -> SeedResult:
         vendor = session.execute(
             select(Vendor).where(Vendor.organization_id == org.id, Vendor.vendor_name == name)
         ).scalar_one_or_none()
+        channel_raw = raw.get("default_settlement_channel")
+        channel = (
+            validate_settlement_channel(str(channel_raw)) if channel_raw is not None else "unknown"
+        )
         if vendor is None:
             vendor = Vendor(
                 organization_id=org.id,
@@ -275,10 +280,13 @@ def seed_restaurant(session: Session, payload: dict[str, Any]) -> SeedResult:
                 gstin=raw.get("gstin"),
                 state_code=str(raw.get("state_code", "KA")),
                 vendor_type=str(raw.get("vendor_type", "local")),
+                default_settlement_channel=channel,
                 is_active=True,
             )
             session.add(vendor)
             session.flush()
+        elif channel_raw is not None:
+            vendor.default_settlement_channel = channel
         vendor_ids[name] = str(vendor.id)
         vendors_by_name[name] = vendor
 

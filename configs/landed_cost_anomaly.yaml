@@ -1,0 +1,20 @@
+version: 1
+# Deterministic landed-cost anomaly thresholds. Changing thresholds is a
+# documented configuration change and should bump `version`; the version is
+# persisted with every anomaly evidence row as baseline_version.
+thresholds:
+  percentage_threshold_bps: 2500      # 25.00% vs trailing median
+  minimum_observations: 3             # minimum compatible historical buys
+  baseline_window: 12                 # trailing observations included in median
+  max_baseline_age_days: 90           # ignore stale historical observations
+  suspicious_low_fraction_bps: 2000   # below 20% of median => suspiciously low
+  absolute_threshold_paise: null      # optional absolute floor/ceiling per base unit
+
+# Optional per-SKU overrides. Any omitted field inherits from `thresholds`.
+sku_overrides:
+  PANEER:
+    percentage_threshold_bps: 2000
+    absolute_threshold_paise: 1000
+  GHEE:
+    percentage_threshold_bps: 1500
+    absolute_threshold_paise: 2000

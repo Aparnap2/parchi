@@ -113,6 +113,14 @@
         "critical": false,
         "description": "E07.4 loose-unit kg OCR still computes exact price variance"
       }
+    },
+    {
+      "kind": "landed_cost_anomaly",
+      "expected_status": "price_increase",
+      "fault": {
+        "critical": true,
+        "description": "E07.x confirmed landed-cost spike creates review-only anomaly with drift evidence and role-gated review"
+      }
     }
   ]
 }

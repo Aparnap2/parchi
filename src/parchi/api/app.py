@@ -5,13 +5,14 @@ from __future__ import annotations
 import hmac
 import json
 import uuid
-from datetime import date
+from datetime import date, datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
 
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import text
 
 from parchi import __version__
@@ -29,7 +30,7 @@ from parchi.errors import (
     ValidationError,
 )
 from parchi.providers.factory import ProviderBundle, build_providers
-from parchi.services import exports
+from parchi.services import exports, landed_cost, settlements
 from parchi.services.auth import Actor, require_permission, resolve_actor
 from parchi.services.catalog import load_rate_cards, load_sku_catalog
 from parchi.services.outbox import MessageSender, RecordingMessageSender, default_sender
@@ -125,6 +126,69 @@ class DraftVendorMessageApiRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     telegram_user_id: int = Field(gt=0)
     payload: DraftVendorMessageInput
+
+
+class SettlementChannelEnum(StrEnum):
+    direct_bank = "direct_bank"
+    cash = "cash"
+    upi = "upi"
+    aggregator_payout_offset = "aggregator_payout_offset"
+    vendor_credit = "vendor_credit"
+    unknown = "unknown"
+
+
+class PaymentStatusEnum(StrEnum):
+    unpaid = "unpaid"
+    partially_paid = "partially_paid"
+    paid = "paid"
+    unknown = "unknown"
+
+
+class ClassifySettlementApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    telegram_user_id: int = Field(gt=0)
+    purchase_order_id: uuid.UUID
+    settlement_channel: SettlementChannelEnum | None = None
+    payment_status: PaymentStatusEnum | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def require_classification_field(self) -> ClassifySettlementApiRequest:
+        if self.settlement_channel is None and self.payment_status is None:
+            raise ValueError("Provide settlement_channel or payment_status")
+        return self
+
+
+class SettlementClassificationResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: uuid.UUID
+    purchase_order_id: uuid.UUID
+    settlement_channel: SettlementChannelEnum
+    classification_source: str
+    payment_status: PaymentStatusEnum
+    override_note: str | None
+    updated_at: datetime
+
+
+class ReviewAnomalyApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    telegram_user_id: int = Field(gt=0)
+    outlet_id: uuid.UUID
+    anomaly_id_prefix: str | None = Field(
+        default=None, min_length=8, max_length=36, pattern=r"^[0-9a-fA-F-]+$"
+    )
+    note: str = Field(min_length=1, max_length=500)
+
+
+class AnomalyReviewResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: uuid.UUID
+    observation_id: uuid.UUID
+    anomaly_status: str
+    review_status: str
+    baseline_version: str
+    reviewed_at: datetime | None
+    review_note: str | None
 
 
 def _error(status_code: int, exc: ParchiError) -> JSONResponse:
@@ -519,6 +583,85 @@ def create_app(
                     total_paise=recon.total_shortage_paise + recon.total_price_variance_paise,
                 )
             return draft_vendor_message(body.payload, entity, draft_id=str(uuid.uuid4()))
+
+    @app.post(
+        "/api/v1/purchases/settlement",
+        response_model=SettlementClassificationResponse,
+        responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    def classify_settlement(
+        body: ClassifySettlementApiRequest,
+        x_internal_api_key: str | None = Header(default=None),
+    ) -> SettlementClassificationResponse | JSONResponse:
+        if not cfg.telegram_webhook_secret:
+            return _error(503, ParchiError("Internal API key is not configured"))
+        if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
+            return _error(401, AuthorizationError("Invalid internal API key"))
+        actor = authorize_internal(
+            x_internal_api_key, body.telegram_user_id, "classify_purchase_settlement"
+        )
+        with org_session(get_engine(), str(actor.organization_id)) as session:
+            settlement = settlements.classify_purchase_settlement(
+                session,
+                actor=actor,
+                purchase_order_id=body.purchase_order_id,
+                settlement_channel=(
+                    body.settlement_channel.value if body.settlement_channel is not None else None
+                ),
+                payment_status=(
+                    body.payment_status.value if body.payment_status is not None else None
+                ),
+                note=body.note,
+            )
+            return SettlementClassificationResponse(
+                id=settlement.id,
+                purchase_order_id=settlement.purchase_order_id,
+                settlement_channel=SettlementChannelEnum(settlement.settlement_channel),
+                classification_source=settlement.classification_source,
+                payment_status=PaymentStatusEnum(settlement.payment_status),
+                override_note=settlement.override_note,
+                updated_at=settlement.updated_at,
+            )
+
+    @app.post(
+        "/api/v1/anomalies/review",
+        response_model=AnomalyReviewResponse,
+        responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    )
+    def review_anomaly(
+        body: ReviewAnomalyApiRequest,
+        x_internal_api_key: str | None = Header(default=None),
+    ) -> AnomalyReviewResponse | JSONResponse:
+        if not cfg.telegram_webhook_secret:
+            return _error(503, ParchiError("Internal API key is not configured"))
+        if not hmac.compare_digest(x_internal_api_key or "", cfg.telegram_webhook_secret):
+            return _error(401, AuthorizationError("Invalid internal API key"))
+        actor = authorize_internal(
+            x_internal_api_key, body.telegram_user_id, "review_landed_cost_anomaly"
+        )
+        with org_session(get_engine(), str(actor.organization_id)) as session:
+            outlet = landed_cost.outlet_for_anomaly_session(session, actor, body.outlet_id)
+            if body.anomaly_id_prefix:
+                evidence = landed_cost.review_anomaly_by_prefix(
+                    session,
+                    actor=actor,
+                    outlet=outlet,
+                    prefix=body.anomaly_id_prefix.lower(),
+                    note=body.note,
+                )
+            else:
+                evidence = landed_cost.review_latest_anomaly(
+                    session, actor=actor, outlet=outlet, note=body.note
+                )
+            return AnomalyReviewResponse(
+                id=evidence.id,
+                observation_id=evidence.observation_id,
+                anomaly_status=evidence.anomaly_status,
+                review_status=evidence.review_status,
+                baseline_version=evidence.baseline_version,
+                reviewed_at=evidence.reviewed_at,
+                review_note=evidence.review_note,
+            )
 
     return app
 

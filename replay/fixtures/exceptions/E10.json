@@ -71,6 +71,21 @@
         "critical": true,
         "description": "E10.4 RLS cross-tenant isolation enforced"
       }
+    },
+    {
+      "kind": "settlement_classification",
+      "fault": {
+        "critical": true,
+        "description": "E10.5 settlement override preserves PO money/GST/payment status and enforces role permissions"
+      }
+    },
+    {
+      "kind": "landed_cost_anomaly",
+      "expected_status": "price_increase",
+      "fault": {
+        "critical": true,
+        "description": "E10.6 landed-cost anomaly evidence, drift export and review RBAC enforced"
+      }
     }
   ]
 }

@@ -27,7 +27,16 @@ from parchi.domain.business_day import business_date_for
 from parchi.domain.money import format_inr
 from parchi.errors import ParchiError
 from parchi.providers.factory import ProviderBundle, build_providers
-from parchi.services import approvals, challans, indents, intake, outbox, procurement
+from parchi.services import (
+    approvals,
+    challans,
+    indents,
+    intake,
+    landed_cost,
+    outbox,
+    procurement,
+    settlements,
+)
 from parchi.services.audit import enqueue_outbox
 from parchi.services.auth import Actor, resolve_actor
 from parchi.services.callbacks import (
@@ -47,6 +56,9 @@ HELP_TEXT = (
     "/indent — start a closing indent for this outlet topic\n"
     "/revise <change> — revise the open indent or approved order\n"
     "/correct <item> <qty> <unit> — manually confirm/correct a challan line\n"
+    "/settlement <channel> [payment_status] [note] — classify latest purchase settlement\n"
+    "/anomalies — list unreviewed landed-cost anomalies for this outlet\n"
+    "/review_anomaly [id_prefix] <note> — acknowledge a landed-cost anomaly\n"
     "/status — show the current indent, PO or reconciliation status\n"
     "/morning_challan — upload a challan photo or PDF\n"
     "/help — show this message\n\n"
@@ -239,6 +251,9 @@ def _latest_challan_for_correction(ctx: _Context) -> Challan | None:
 def _post_reconciliation_follow_up(ctx: _Context, reconciliation: ChallanReconciliation) -> None:
     """Post summary plus only the action appropriate for the confirmed state."""
     ctx.reply(challans.format_reconciliation_summary(ctx.session, reconciliation))
+    warnings = landed_cost.format_anomaly_warnings(ctx.session, reconciliation)
+    if warnings:
+        ctx.reply(warnings)
     if reconciliation.state == "DISCREPANCY" and reconciliation.owner_review_status == "PENDING":
         credit_token = challans.issue_credit_note_token(
             ctx.session,
@@ -289,6 +304,113 @@ def _handle_correct(ctx: _Context, rest: str) -> None:
     _post_reconciliation_follow_up(ctx, result.reconciliation)
 
 
+_ANOMALY_PREFIX_RE = re.compile(r"^[0-9a-fA-F-]{8,36}$")
+
+
+def _latest_po_for_outlet(ctx: _Context) -> PurchaseOrder | None:
+    return (
+        ctx.session.execute(
+            select(PurchaseOrder)
+            .where(
+                PurchaseOrder.organization_id == ctx.actor.organization_id,
+                PurchaseOrder.outlet_id == ctx.outlet.id,
+            )
+            .order_by(PurchaseOrder.created_at.desc(), PurchaseOrder.id.desc())
+        )
+        .scalars()
+        .first()
+    )
+
+
+def _handle_settlement(ctx: _Context, rest: str) -> None:
+    po = _latest_po_for_outlet(ctx)
+    if po is None:
+        ctx.reply("No purchase order exists for this outlet yet.")
+        return
+    if not rest.strip():
+        channel, source, payment_status, note = settlements.effective_settlement_summary(
+            ctx.session, po
+        )
+        ctx.reply(
+            "PURCHASE SETTLEMENT\n\n"
+            f"PO: {po.po_number}\n"
+            f"Settlement channel: {channel} ({source})\n"
+            f"Payment status: {payment_status}\n"
+            + (f"Note: {note}\n" if note else "")
+            + "\nPurchase value and GST/ITC are unchanged by settlement classification."
+        )
+        return
+    parts = rest.strip().split(maxsplit=2)
+    channel = parts[0]
+    override_payment: str | None = None
+    override_note: str | None = None
+    if len(parts) > 1:
+        from parchi.domain.settlement import PAYMENT_STATUSES
+
+        if parts[1].lower() in PAYMENT_STATUSES:
+            override_payment = parts[1]
+            if len(parts) > 2:
+                override_note = parts[2]
+        else:
+            override_note = rest.strip()[len(parts[0]) :].strip()
+    settlement = settlements.classify_purchase_settlement(
+        ctx.session,
+        actor=ctx.actor,
+        purchase_order_id=po.id,
+        settlement_channel=channel,
+        payment_status=override_payment,
+        note=override_note,
+    )
+    ctx.reply(
+        "SETTLEMENT CLASSIFIED\n\n"
+        f"PO: {po.po_number}\n"
+        f"Settlement channel: {settlement.settlement_channel} "
+        f"({settlement.classification_source})\n"
+        f"Payment status: {settlement.payment_status}\n\n"
+        "Purchase value, GST/ITC and reconciliation were not changed."
+    )
+
+
+def _handle_anomalies(ctx: _Context) -> None:
+    rows = landed_cost.list_anomalies(
+        ctx.session,
+        actor=ctx.actor,
+        outlet_id=ctx.outlet.id,
+        only_unreviewed=True,
+    )
+    ctx.reply(landed_cost.format_anomalies_list(rows))
+
+
+def _handle_review_anomaly(ctx: _Context, rest: str) -> None:
+    text = rest.strip()
+    if not text:
+        ctx.reply("Usage: /review_anomaly [id_prefix] <note>")
+        return
+    parts = text.split(maxsplit=1)
+    if _ANOMALY_PREFIX_RE.fullmatch(parts[0]) and len(parts) == 2:
+        evidence = landed_cost.review_anomaly_by_prefix(
+            ctx.session,
+            actor=ctx.actor,
+            outlet=ctx.outlet,
+            prefix=parts[0].lower(),
+            note=parts[1],
+        )
+    else:
+        evidence = landed_cost.review_latest_anomaly(
+            ctx.session,
+            actor=ctx.actor,
+            outlet=ctx.outlet,
+            note=text,
+        )
+    ctx.reply(
+        "LANDED-COST ANOMALY REVIEWED\n\n"
+        f"Anomaly: {evidence.id}\n"
+        f"Status: {evidence.anomaly_status}\n"
+        f"Note: {evidence.review_note}\n\n"
+        "No price, invoice, supplier claim or dispute was changed automatically."
+    )
+
+
 def _handle_command(ctx: _Context, text: str) -> None:
     parts = text.strip().split(maxsplit=1)
     command = parts[0].split("@")[0].lower()
@@ -329,6 +451,15 @@ def _handle_command(ctx: _Context, text: str) -> None:
         return
     if command == "/correct":
         _handle_correct(ctx, rest)
+        return
+    if command == "/settlement":
+        _handle_settlement(ctx, rest)
+        return
+    if command == "/anomalies":
+        _handle_anomalies(ctx)
+        return
+    if command == "/review_anomaly":
+        _handle_review_anomaly(ctx, rest)
         return
     if command == "/revise":
         if not rest:
@@ -394,10 +525,14 @@ def _handle_status(ctx: _Context) -> None:
         )
     po = _latest_deliverable_po(ctx)
     if po is not None:
+        channel, source, payment_status, _note = settlements.effective_settlement_summary(
+            ctx.session, po
+        )
         lines.append(
             f"Latest order: {po.po_number} v{po.version} [{po.state}] "
             f"{format_inr(po.gross_cash_paise)}"
         )
+        lines.append(f"Settlement: {channel} ({source}), payment: {payment_status}")
     recons = (
         ctx.session.execute(
             select(ChallanReconciliation)

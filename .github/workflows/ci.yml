@@ -18,7 +18,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: parchi_test
         ports:
           - 55432:5432
@@ -31,7 +31,7 @@ jobs:
     env:
       APP_ENV: test
       PROVIDER_MODE: recorded
-      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:55432/parchi_test
+      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:55432/parchi_test
       TEST_DATABASE_URL: postgresql+psycopg://parchi_app:parchi_app_test_pw@127.0.0.1:55432/parchi_test
       TELEGRAM_WEBHOOK_SECRET: ci-webhook-secret
 
@@ -50,3 +50,54 @@ jobs:
 
       - name: Verify
         run: make verify
+
+  live-llm:
+    name: Live Sarvam LLM (opt-in, credential-gated)
+    runs-on: ubuntu-latest
+    needs: [verify]
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: parchi_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d parchi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_ENV: test
+      PROVIDER_MODE: recorded
+      PARCHI_LIVE_LLM: "1"
+      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:55432/parchi_test
+      TEST_DATABASE_URL: postgresql+psycopg://parchi_app:parchi_app_test_pw@127.0.0.1:55432/parchi_test
+      TELEGRAM_WEBHOOK_SECRET: ci-webhook-secret
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run live LLM tests when SARVAM_API_KEY is configured
+        run: |
+          if [ -z "${SARVAM_API_KEY:-}" ]; then
+            echo "SARVAM_API_KEY secret is not configured; live LLM tests are opt-in and were skipped."
+            exit 0
+          fi
+          uv run python scripts/prepare_test_db.py
+          make test-live-llm

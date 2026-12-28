@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
@@ -25,6 +26,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -189,6 +191,11 @@ class Vendor(OrgMixin, Base):
     __tablename__ = "vendors"
     __table_args__ = (
         UniqueConstraint("organization_id", "vendor_name", name="uq_vendors_org_name"),
+        CheckConstraint(
+            "default_settlement_channel IN "
+            "('direct_bank','cash','upi','aggregator_payout_offset','vendor_credit','unknown')",
+            name="ck_vendors_default_settlement_channel",
+        ),
     )
     vendor_name: Mapped[str] = mapped_column(String(200), nullable=False)
     contact_name: Mapped[str | None] = mapped_column(String(200))
@@ -196,6 +203,9 @@ class Vendor(OrgMixin, Base):
     gstin: Mapped[str | None] = mapped_column(String(32))
     state_code: Mapped[str | None] = mapped_column(String(8))
     vendor_type: Mapped[str] = mapped_column(String(32), nullable=False, default="local")
+    default_settlement_channel: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="unknown", server_default=text("'unknown'")
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
 
@@ -366,6 +376,46 @@ class PurchaseOrderLine(OrgMixin, Base):
     gst_rate_bps: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     itc_status: Mapped[str] = mapped_column(String(16), nullable=False, default="unknown")
     line_total_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+
+
+class PurchaseSettlement(OrgMixin, Base):
+    """Per-purchase settlement classification kept independent of value/GST/payment."""
+
+    __tablename__ = "purchase_settlements"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "purchase_order_id", name="uq_purchase_settlement_po"),
+        CheckConstraint(
+            "settlement_channel IN "
+            "('direct_bank','cash','upi','aggregator_payout_offset','vendor_credit','unknown')",
+            name="ck_purchase_settlement_channel",
+        ),
+        CheckConstraint(
+            "classification_source IN ('vendor_default','per_purchase_override','default_unknown')",
+            name="ck_purchase_settlement_source",
+        ),
+        CheckConstraint(
+            "payment_status IN ('unpaid','partially_paid','paid','unknown')",
+            name="ck_purchase_settlement_payment_status",
+        ),
+        Index("ix_purchase_settlements_org_po", "organization_id", "purchase_order_id"),
+    )
+    purchase_order_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("purchase_orders.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    settlement_channel: Mapped[str] = mapped_column(String(32), nullable=False, default="unknown")
+    classification_source: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="default_unknown"
+    )
+    payment_status: Mapped[str] = mapped_column(String(32), nullable=False, default="unknown")
+    override_note: Mapped[str | None] = mapped_column(Text)
+    classified_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
 
 
 class PurchaseOrderVersion(OrgMixin, Base):
@@ -556,6 +606,142 @@ class ChallanReconciliationLine(OrgMixin, Base):
     gst_variance_bps: Mapped[int | None] = mapped_column(Integer)
     human_confirmed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     variance_types: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+
+
+# ---------------------------------------------------------------------------
+# Landed-cost observations and anomaly evidence (food-cost controls)
+# ---------------------------------------------------------------------------
+
+
+class LandedCostObservation(OrgMixin, Base):
+    """Confirmed purchase/challan line normalized to a canonical landed unit cost."""
+
+    __tablename__ = "landed_cost_observations"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "source_ref", name="uq_landed_cost_observation_source"),
+        CheckConstraint("pack_base_quantity > 0", name="ck_landed_obs_pack_qty_positive"),
+        CheckConstraint("received_base_qty > 0", name="ck_landed_obs_received_qty_positive"),
+        CheckConstraint("gst_rate_bps >= 0", name="ck_landed_obs_gst_non_negative"),
+        CheckConstraint(
+            "economic_landed_cost_paise >= 0", name="ck_landed_obs_economic_non_negative"
+        ),
+        CheckConstraint(
+            "landed_cost_per_unit_paise >= 0", name="ck_landed_obs_unit_cost_non_negative"
+        ),
+        Index(
+            "ix_landed_cost_obs_context",
+            "organization_id",
+            "sku_id",
+            "canonical_unit",
+            "outlet_id",
+            "vendor_id",
+            "observed_on",
+        ),
+    )
+    outlet_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("outlets.id", ondelete="CASCADE"), nullable=False
+    )
+    vendor_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("vendors.id", ondelete="CASCADE"), nullable=False
+    )
+    sku_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("skus.id", ondelete="CASCADE"), nullable=False
+    )
+    pack_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("sku_packs.id", ondelete="CASCADE"), nullable=False
+    )
+    purchase_order_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("purchase_orders.id", ondelete="CASCADE"), nullable=False
+    )
+    po_line_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("purchase_order_lines.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    reconciliation_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("challan_reconciliations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    reconciliation_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    challan_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("challans.id", ondelete="SET NULL")
+    )
+    delivery_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("deliveries.id", ondelete="CASCADE"), nullable=False
+    )
+    observed_on: Mapped[date] = mapped_column(Date, nullable=False)
+    canonical_unit: Mapped[str] = mapped_column(String(16), nullable=False)
+    pack_base_quantity: Mapped[Decimal] = mapped_column(Numeric(18, 6), nullable=False)
+    pack_base_unit: Mapped[str] = mapped_column(String(16), nullable=False)
+    received_base_qty: Mapped[Decimal] = mapped_column(Numeric(18, 6), nullable=False)
+    invoice_rate_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    taxable_value_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    gst_rate_bps: Mapped[int] = mapped_column(Integer, nullable=False)
+    itc_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    price_basis: Mapped[str] = mapped_column(
+        String(48), nullable=False, default="invoice_tax_exclusive"
+    )
+    gst_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    recoverable_tax_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    economic_landed_cost_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    landed_cost_per_unit_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    source_ref: Mapped[str] = mapped_column(String(200), nullable=False)
+
+
+class LandedCostAnomalyEvidence(OrgMixin, Base):
+    """Persisted deterministic comparison result and review state per observation."""
+
+    __tablename__ = "landed_cost_anomaly_evidence"
+    __table_args__ = (
+        UniqueConstraint("observation_id", name="uq_anomaly_evidence_observation"),
+        CheckConstraint(
+            "anomaly_status IN "
+            "('normal','price_increase','price_decrease','suspicious_low_cost',"
+            "'insufficient_data','incompatible_basis','pack_size_mismatch',"
+            "'canonical_unit_mismatch')",
+            name="ck_anomaly_evidence_status",
+        ),
+        CheckConstraint(
+            "review_status IN ('NOT_REQUIRED','UNREVIEWED','REVIEWED')",
+            name="ck_anomaly_evidence_review_status",
+        ),
+        CheckConstraint(
+            "baseline_sample_count >= 0", name="ck_anomaly_evidence_sample_count_non_negative"
+        ),
+        Index("ix_anomaly_evidence_org_created", "organization_id", "created_at"),
+    )
+    observation_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("landed_cost_observations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    outlet_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("outlets.id", ondelete="CASCADE"), nullable=False
+    )
+    vendor_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("vendors.id", ondelete="CASCADE"), nullable=False
+    )
+    sku_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("skus.id", ondelete="CASCADE"), nullable=False
+    )
+    baseline_version: Mapped[str] = mapped_column(String(80), nullable=False)
+    anomaly_status: Mapped[str] = mapped_column(String(48), nullable=False)
+    review_status: Mapped[str] = mapped_column(String(32), nullable=False, default="NOT_REQUIRED")
+    current_landed_cost_per_unit_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    baseline_median_paise: Mapped[int | None] = mapped_column(BigInteger)
+    baseline_sample_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    absolute_change_paise: Mapped[int | None] = mapped_column(BigInteger)
+    percentage_change_bps: Mapped[int | None] = mapped_column(Integer)
+    threshold_percentage_bps: Mapped[int] = mapped_column(Integer, nullable=False)
+    threshold_absolute_paise: Mapped[int | None] = mapped_column(BigInteger)
+    explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id")
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(Text)
 
 
 # ---------------------------------------------------------------------------

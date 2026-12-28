@@ -239,7 +239,7 @@ def test_end_to_end_procurement_reconciliation_and_exports(seeded_env: dict[str,
     )
     assert any("DISCREPANCY" in str(m.get("text", "")) for m in sender.messages[-2:])
 
-    # Monthly export pack succeeds for accountant and creates 4 export jobs.
+    # Monthly export pack succeeds for accountant and creates 5 export jobs.
     accountant = resolve_actor(app_engine, 1004, organization_id=org_id)  # type: ignore[arg-type]
     with org_session(app_engine, str(org_id)) as session:
         jobs = exports.export_monthly_pack(
@@ -250,6 +250,18 @@ def test_end_to_end_procurement_reconciliation_and_exports(seeded_env: dict[str,
             period_end=date(2026, 12, 31),
             output_dir=tmp_path / "exports",
         )
-        assert len(jobs) == 4
+        assert len(jobs) == 5
+        assert {job.export_type for job in jobs} == {
+            "pos_purchase_import",
+            "accounting_purchase",
+            "challan_variance",
+            "sku_landed_cost_drift",
+            "audit_events",
+        }
+        drift = next(job for job in jobs if job.export_type == "sku_landed_cost_drift")
+        drift_path = tmp_path / "exports" / "sku_landed_cost_drift_2026_12.csv"
+        assert Path(str(drift.storage_key)) == drift_path
+        assert drift_path.exists()
+        assert drift.payload_meta["schema_version"] == exports.DRIFT_SCHEMA_VERSION
         po_count = len(session.execute(select(PurchaseOrder)).scalars().all())
         assert po_count == 1

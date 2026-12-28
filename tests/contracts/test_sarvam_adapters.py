@@ -241,3 +241,91 @@ def test_stt_rejects_empty_transcript() -> None:
         SarvamSpeechToTextProvider(client).transcribe(
             fixture_key="k", audio=b"OggS", filename="v.ogg"
         )
+
+
+@pytest.mark.contract
+def test_llm_uses_json_object_mode_with_schema_in_prompt_and_tolerates_padding() -> None:
+    captured: dict[str, object] = {}
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        captured["path"] = req.url.path
+        captured["body"] = json.loads(req.content.decode("utf-8"))
+        content = json.dumps(
+            {
+                "items": [
+                    {
+                        "query": "piyaj",
+                        "quantity": 25,
+                        "unit": "kg",
+                        "raw_text": "25 kg piyaj",
+                        "pack_hint": None,
+                        "category": None,
+                    }
+                ],
+                "language": "hi_en",
+                "confidence": 0.95,
+                "revision_text": None,
+            }
+        )
+        # Live Sarvam /v1 responses have been observed with trailing whitespace padding.
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": content + "\n\n    \n\t"}}],
+                "usage": {"prompt_tokens": 120, "completion_tokens": 40},
+            },
+        )
+
+    client, _ = _client(httpx.MockTransport(handle))
+    out = SarvamLanguageModelProvider(client).parse_intent(
+        fixture_key="k", text="25 kg piyaj", language="hi_en"
+    )
+    assert out.items[0].query == "piyaj"
+    assert out.items[0].quantity == 25
+    assert captured["path"] == "/v1/chat/completions"
+    body = captured["body"]
+    assert isinstance(body, dict)
+    assert body["response_format"] == {"type": "json_object"}
+    assert body["model"] == "sarvam-105b"
+    messages = body["messages"]
+    assert isinstance(messages, list)
+    assert messages[0]["role"] == "system"
+    assert "JSON Schema" in messages[0]["content"]
+    assert "query" in messages[0]["content"]
+
+
+@pytest.mark.contract
+def test_llm_parses_fenced_json_and_rejects_truncated_json() -> None:
+    def fenced(_req: httpx.Request) -> httpx.Response:
+        content = (
+            "```json\n"
+            + json.dumps(
+                {
+                    "items": [
+                        {"query": "alu", "quantity": 10, "unit": "kg", "raw_text": "10 kg alu"}
+                    ],
+                    "language": "hi_en",
+                    "confidence": 0.9,
+                }
+            )
+            + "\n```"
+        )
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    client, _ = _client(httpx.MockTransport(fenced))
+    out = SarvamLanguageModelProvider(client).parse_intent(
+        fixture_key="k", text="10 kg alu", language="hi_en"
+    )
+    assert out.items[0].query == "alu"
+
+    def truncated(_req: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"items": [{"query": "alu"'}}]},
+        )
+
+    client2, _ = _client(httpx.MockTransport(truncated))
+    with pytest.raises(ProviderInvalidOutputError):
+        SarvamLanguageModelProvider(client2).parse_intent(
+            fixture_key="k", text="10 kg alu", language="hi_en"
+        )

@@ -6,6 +6,7 @@
    ```bash
    parchi migrate --activate-runtime-role
    ```
+   Migration `0003_food_cost_controls` adds the settlement, landed-cost observation, and anomaly evidence tables with forced RLS; it also adds `vendors.default_settlement_channel`. New Telegram commands are `/settlement`, `/anomalies`, and `/review_anomaly`, and the API exposes `POST /api/v1/purchases/settlement` and `POST /api/v1/anomalies/review`.
 4. Seed initial restaurant config (optional synthetic demo):
    ```bash
    parchi seed --file examples/seed.json
