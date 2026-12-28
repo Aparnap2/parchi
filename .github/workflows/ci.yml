@@ -18,7 +18,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci-postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: parchi_test
         ports:
           - 55432:5432
@@ -31,7 +31,7 @@ jobs:
     env:
       APP_ENV: test
       PROVIDER_MODE: recorded
-      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://postgres:ci-postgres@127.0.0.1:55432/parchi_test
+      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:55432/parchi_test
       TEST_DATABASE_URL: postgresql+psycopg://parchi_app:parchi_app_test_pw@127.0.0.1:55432/parchi_test
       TELEGRAM_WEBHOOK_SECRET: ci-webhook-secret
 
@@ -64,7 +64,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci-postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: parchi_test
         ports:
           - 55432:5432
@@ -78,7 +78,7 @@ jobs:
       APP_ENV: test
       PROVIDER_MODE: recorded
       PARCHI_LIVE_LLM: "1"
-      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://postgres:ci-postgres@127.0.0.1:55432/parchi_test
+      TEST_ADMIN_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:55432/parchi_test
       TEST_DATABASE_URL: postgresql+psycopg://parchi_app:parchi_app_test_pw@127.0.0.1:55432/parchi_test
       TELEGRAM_WEBHOOK_SECRET: ci-webhook-secret
       SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
