@@ -1,8 +1,8 @@
 # 25-Night Synthetic Replay Report
 
-- **Branch / Commit:** `feat/mvp` / `cc24bdc`
-- **Generated (UTC):** `2026-12-26T06:38:31.892393+00:00`
-- **Execution mode:** `live_postgres_recorded_providers` (offline; recorded Sarvam fixtures, real PostgreSQL 16 + forced RLS)
+- **Branch / Commit:** `feat/food-cost-control-phase1` / `2b0e14d`
+- **Generated (UTC):** `2026-12-28T05:41:44.302428+00:00`
+- **Execution mode:** `live_postgres_recorded_providers` (offline; real PostgreSQL 16 + forced RLS)
 - **Command:** `parchi replay --suite nights_25 --itc-eligible false`
 - **Release gate:** **`PASS`**
 
@@ -12,10 +12,10 @@
 | Metric | Value | Denominator |
 | --- | --- | --- |
 | Nights | 25 (15 clean / 10 exception) | fixed benchmark suite |
-| Exception recall | 1.000 (40/40) | `detected_exceptions / total_injected_exceptions` |
-| Critical recall | 1.000 (28/28) | critical injected faults |
-| Precision | 1.000 (TP=40, FP=0) | `true_positives / (true_positives + false_positives)` |
-| False-alarm rate | 0.0000 (0/24) | `false_positives / clean_observations (clean-night assertion checks: tool outputs, reply assertions, DB states; not a live restaurant line-item rate)` |
+| Exception recall | 1.000 (43/43) | `detected_exceptions / total_injected_exceptions` |
+| Critical recall | 1.000 (31/31) | critical injected faults |
+| Precision | 1.000 (TP=43, FP=0) | `true_positives / (true_positives + false_positives)` |
+| False-alarm rate | 0.0000 (0/26) | `false_positives / clean_observations (clean-night assertion checks: tool outputs, reply assertions, DB states; not a live restaurant line-item rate)` |
 | Landed-cost matrix | 1000/1000 | 1,000 deterministic SplitMix64(20261226) cases covering GST 0/5/12/18%, inclusive/exclusive prices, eligible/ineligible/partial/unknown ITC, compared against an independent Decimal ROUND_HALF_UP formula (<= 1 paise). |
 | Owner review time | `not_measured` | requires real human reviewers |
 | Sarvam LLM cost | `provider_pricing_configured: false` | requires configured provider rates |
@@ -29,7 +29,7 @@
 | `E04` | Quantity edited after approval invalidates prior approval | 4 | 4 | 0 | 4/4 | PASS |
 | `E05` | Split delivery with confirmed final shortage | 4 | 4 | 0 | 4/4 | PASS |
 | `E06` | Vendor SKU/pack substitution requires owner auth | 4 | 4 | 0 | 3/3 | PASS |
-| `E07` | Invoice price and GST mismatch | 4 | 4 | 0 | 0/0 | PASS |
+| `E07` | Invoice price and GST mismatch | 5 | 5 | 0 | 1/1 | PASS |
 | `E08` | Challan missing ordered item stays unconfirmed until /correct | 4 | 4 | 0 | 4/4 | PASS |
 | `E09` | Vendor split breaks free-delivery minimum and recalculates freight | 4 | 4 | 0 | 0/0 | PASS |
-| `E10` | Unknown ITC + pack mismatch conservative provisional costing | 4 | 4 | 0 | 2/2 | PASS |
+| `E10` | Unknown ITC + pack mismatch conservative provisional costing | 6 | 6 | 0 | 4/4 | PASS |

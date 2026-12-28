@@ -98,6 +98,7 @@ markers = [
   "contract: schema and mock contract tests",
   "security: authorization and security tests",
   "db: real PostgreSQL RLS/pgTAP-style SQL tests",
+  "live_llm: real Sarvam LLM API calls (opt-in via PARCHI_LIVE_LLM=1)",
 ]
 filterwarnings = [
   "ignore::DeprecationWarning:aiogram.*",

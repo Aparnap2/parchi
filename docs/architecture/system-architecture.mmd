@@ -6,14 +6,15 @@ flowchart LR
     subgraph API["FastAPI App (src/parchi/api)"]
         WH["POST /telegram/webhook\n(HMAC secret + 2 MiB cap)"]
         EX["POST /api/v1/exports/monthly"]
+        FC["POST /api/v1/purchases/settlement\nPOST /api/v1/anomalies/review"]
         TL["POST /api/v1/tools/*\n(RBAC per endpoint)"]
         HL["GET /health"]
     end
 
     subgraph Core["Orchestrator & Domain"]
         OR["bot/orchestrator.py\n(idempotent update claim)"]
-        SV["services/*\n(auth, callbacks, intake, procurement,\napprovals, challans, exports, outbox)"]
-        DM["domain/*\n(paise, Decimal units, GST/ITC,\nlanded cost, PO state machine)"]
+        SV["services/*\n(auth, callbacks, intake, procurement,\napprovals, challans, settlements, landed-cost,\nexports, outbox)"]
+        DM["domain/*\n(paise, Decimal units, GST/ITC,\nlanded cost, settlement, anomaly, PO state)"]
         TM["tools/*\n(5 strict Pydantic contracts)"]
     end
 
@@ -24,7 +25,7 @@ flowchart LR
     end
 
     subgraph DB["PostgreSQL 16 (parchi_app)"]
-        PG["31 tenant tables\nENABLE + FORCE RLS"]
+        PG["34 tenant tables\nENABLE + FORCE RLS"]
         AU["audit_events\n(append-only trigger)"]
         OB["outbox_messages\n(retry + dead-letter)"]
     end
@@ -34,6 +35,7 @@ flowchart LR
     OR --> SV
     TL --> SV
     EX --> SV
+    FC --> SV
     SV --> TM
     TM --> DM
     SV --> Providers

@@ -1,0 +1,9 @@
+Synthetic replay digest sample (from var/replay/report.json, offline synthetic replay)
+
+C01 | kind=clean | digest=cefb9fd8f434bcb5 | injected=0 detected=0 clean=3 false_alarms=0 passed=True
+C02 | kind=clean | digest=c060f94e0e0cd838 | injected=0 detected=0 clean=1 false_alarms=0 passed=True
+C03 | kind=clean | digest=bdfaded980103c79 | injected=0 detected=0 clean=3 false_alarms=0 passed=True
+C04 | kind=clean | digest=88e9cddd9f2a63e6 | injected=0 detected=0 clean=1 false_alarms=0 passed=True
+C05 | kind=clean | digest=230e9f6730e95d10 | injected=0 detected=0 clean=1 false_alarms=0 passed=True
+
+Totals: injected=43 detected=43 recall=1.000 critical_recall=1.000 clean_observations=26 false_alarms=0 gate=PASS

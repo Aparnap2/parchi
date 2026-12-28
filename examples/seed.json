@@ -368,21 +368,24 @@
       "contact_name": "Suresh",
       "gstin": "29AAACF1234A1Z1",
       "state_code": "KA",
-      "vendor_type": "local"
+      "vendor_type": "local",
+      "default_settlement_channel": "cash"
     },
     {
       "vendor_name": "Metro Supplies",
       "contact_name": "Imran",
       "gstin": "29AAACM5678B1Z2",
       "state_code": "KA",
-      "vendor_type": "distributor"
+      "vendor_type": "distributor",
+      "default_settlement_channel": "direct_bank"
     },
     {
       "vendor_name": "Coastal Poultry",
       "contact_name": "Rohan",
       "gstin": "29AAACC9012C1Z3",
       "state_code": "KA",
-      "vendor_type": "local"
+      "vendor_type": "local",
+      "default_settlement_channel": "upi"
     }
   ],
   "rate_cards": [

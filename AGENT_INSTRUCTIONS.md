@@ -858,6 +858,20 @@ A feature is not `Verified` merely because its code exists.
 
 ---
 
+## 15A. Phase 1 food-cost controls status (2026-12-28)
+
+- **A — Settlement classification:** Implemented, Tested (unit, PostgreSQL integration/E2E, HTTP auth/strict-validation, forced-RLS isolation, replay). /settlement and POST /api/v1/purchases/settlement. Vendor defaults on `vendors.default_settlement_channel`; per-purchase override wins; purchase value/GST/ITC untouched; `aggregator_payout_offset` never commission.
+- **C — Landed-cost anomaly detection:** Implemented, Tested (domain matrix, PostgreSQL integration/E2E lifecycle/review/audit, RLS, replay). Deterministic trailing median per SKU/canonical unit/outlet/vendor/tax basis, versioned thresholds in `configs/landed_cost_anomaly.yaml`, persisted evidence + `baseline_version`, review-only. /anomalies and /review_anomaly plus POST /api/v1/anomalies/review.
+- **F — Monthly drift export:** Implemented, Tested (integration export schema/values/missing-vs-zero/tax separation/latest-version, monthly pack inclusion, replay). `sku_landed_cost_drift_YYYY_MM.csv` schema `1.0`; POS/accounting exports schema `1.1` with settlement fields.
+- **Schema/migrations:** Alembic `0003_food_cost_controls`; 34 tenant tables with forced RLS; downgrade present; `alembic check` no drift.
+- **Real LLM testing:** Opt-in `tests/live/test_sarvam_live.py` via `make test-live-llm` (max 2 real Sarvam calls); default `make verify` stays offline; CI has a credential-gated `live-llm` job.
+- **Docs/examples:** `docs/food-cost-controls.md`, `docs/exports.md`, `docs/commands.md`, ADR 0002, `docs/examples/`, updated PRD/README/guardrails/traceability.
+- **Non-goals preserved:** No dashboard, WhatsApp, automatic ordering/payment/dispute, price mutation, or commission reinterpretation.
+
+Phase 1 is locally verified by `make verify` and the opt-in live LLM test run; real human review time, live OCR/STT accuracy, production load, and live provider cost remain unverified.
+
+---
+
 ## 16. Definition of done
 
 A feature is complete only when:

@@ -850,6 +850,20 @@ Protect `main`:
 - Disable direct pushes.
 - Require CODEOWNERS review for critical paths where supported.
 
+## 14A. Food-cost controls invariants (Phase 1)
+
+These rules are mandatory for settlement classification, landed-cost anomaly detection, and drift exports:
+
+1. **Settlement is metadata, never valuation:** `purchase_settlements` must never mutate purchase order totals, line rates, taxable values, GST/ITC, or reconciliation. `aggregator_payout_offset` is never commission accounting.
+2. **No invented trend:** Deterministic detection only (`src/parchi/domain/landed_cost_anomaly.py`). `insufficient_data` must not produce an estimate; incompatible tax/ITC/basis or invalid pack/unit metadata must be reported rather than compared.
+3. **Version everything:** Thresholds and SKU overrides live in `configs/landed_cost_anomaly.yaml` with an explicit `version`; every observation/evidence row persists the deterministic `baseline_version` digest.
+4. **Evidence, not action:** Anomaly detection/review persists evidence + audit and never changes prices, rejects invoices, or creates disputes/credit notes.
+5. **Latest reconciliation only:** Observations, history, anomaly lists, review, and drift exports must exclude superseded reconciliation versions.
+6. **Least-privilege permissions:** Only owner/accountant receive `classify_purchase_settlement` and `review_landed_cost_anomaly`.
+7. **Export contract:** Drift CSV schema is versioned (`DRIFT_SCHEMA_VERSION`), integer paise only, distinguishes missing from zero, never emits incompatible comparisons, and is included in the monthly pack. POS/accounting schema bumps must be reflected in snapshots/docs.
+8. **RLS and audit:** New tenant tables require `ENABLE` + `FORCE RLS`, org-scoped policies, and append-only audit events for classification/detection/review.
+9. **Offline-first gates with opt-in live LLM:** `make verify` must never call a real LLM or require credentials. Live Sarvam tests are opt-in via `PARCHI_LIVE_LLM=1` + `SARVAM_API_KEY`, marked `live_llm`, bounded to <= 2 real requests per run, and separate from default CI verification.
+
 ## 15. Coding agent execution protocol
 
 The agent MUST follow this sequence:

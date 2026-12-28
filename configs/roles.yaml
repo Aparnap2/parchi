@@ -19,6 +19,8 @@ roles:
       - mark_shared_externally
       - vendor_acknowledged
       - upload_challan
+      - classify_purchase_settlement
+      - review_landed_cost_anomaly
       - manage_configuration
   head_chef:
     label: Head chef
@@ -39,3 +41,5 @@ roles:
     permissions:
       - view_offers
       - export_purchase_data
+      - classify_purchase_settlement
+      - review_landed_cost_anomaly

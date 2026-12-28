@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import calendar
+import csv
 import hashlib
+import io
 import json
 import uuid
 from datetime import date
@@ -13,12 +16,23 @@ from typing import Any
 from sqlalchemy import select
 
 from parchi.bot.orchestrator import UpdateHints, process_update
-from parchi.config import PROJECT_ROOT, Settings, get_settings, get_tax_registry, get_units_registry
+from parchi.config import (
+    PROJECT_ROOT,
+    Settings,
+    get_anomaly_config,
+    get_settings,
+    get_tax_registry,
+    get_units_registry,
+)
 from parchi.db.base import admin_session, create_db_engine, org_session
 from parchi.db.bootstrap import prepare_test_database
 from parchi.db.models import (
+    AuditEvent,
+    Challan,
     ChallanReconciliation,
+    Delivery,
     Indent,
+    LandedCostAnomalyEvidence,
     Organization,
     Outlet,
     PurchaseOrder,
@@ -28,11 +42,13 @@ from parchi.db.models import (
     Vendor,
 )
 from parchi.domain.tax import compute_line_landed_cost
-from parchi.errors import ParchiError
+from parchi.errors import AuthorizationError, ParchiError
 from parchi.providers.factory import build_recorded_provider, load_recorded_fixtures
 from parchi.replay.report import NightResult, build_report
+from parchi.services import exports, landed_cost, settlements
 from parchi.services.auth import resolve_actor
 from parchi.services.catalog import load_rate_cards
+from parchi.services.challans import confirm_and_reconcile
 from parchi.services.imports import seed_from_json_file
 from parchi.services.outbox import RecordingMessageSender
 from parchi.storage.local import DocumentStorage, LocalDocumentStorage
@@ -209,6 +225,382 @@ def _record_fault(result: NightResult, *, detected: bool, critical: bool, desc: 
             result.critical_detected += 1
     else:
         result.errors.append(f"missed fault: {desc}")
+
+
+def _replay_create_purchase(
+    *,
+    engine: Any,
+    org_id: uuid.UUID,
+    outlet_name: str,
+    sku_code: str,
+    delivery_date: date,
+    rate_paise: int,
+    confirm: bool,
+    vendor_name: str = "Fresh Farm Traders",
+    pack_label: str = "1 kg",
+    gst_rate_bps: int = 0,
+    itc_status: str = "ineligible",
+) -> dict[str, Any]:
+    """Create a real PostgreSQL purchase/challan and optionally confirm it."""
+    with org_session(engine, str(org_id)) as session:
+        owner = resolve_actor(engine, 1001, organization_id=org_id)
+        confirmer = resolve_actor(engine, 1003, organization_id=org_id)
+        outlet = session.execute(select(Outlet).where(Outlet.name == outlet_name)).scalar_one()
+        vendor = session.execute(
+            select(Vendor).where(Vendor.vendor_name == vendor_name)
+        ).scalar_one()
+        sku = session.execute(select(Sku).where(Sku.sku_code == sku_code)).scalar_one()
+        pack = session.execute(
+            select(SkuPack).where(SkuPack.sku_id == sku.id, SkuPack.pack_label == pack_label)
+        ).scalar_one()
+        po = PurchaseOrder(
+            organization_id=org_id,
+            outlet_id=outlet.id,
+            vendor_id=vendor.id,
+            po_number=f"PO-RPL-{uuid.uuid4().hex[:12].upper()}",
+            business_date=delivery_date,
+            delivery_date=delivery_date,
+            state="APPROVED",
+            version=1,
+            approved_version=1,
+            approved_by=owner.user_id,
+            gross_cash_paise=rate_paise,
+            economic_cost_paise=rate_paise,
+        )
+        session.add(po)
+        session.flush()
+        line = PurchaseOrderLine(
+            organization_id=org_id,
+            purchase_order_id=po.id,
+            sku_id=sku.id,
+            pack_id=pack.id,
+            requested_base_qty=Decimal(pack.base_quantity),
+            ordered_pack_count=1,
+            ordered_base_qty=Decimal(pack.base_quantity),
+            unit_rate_paise=rate_paise,
+            taxable_value_paise=rate_paise,
+            gst_rate_bps=gst_rate_bps,
+            itc_status=itc_status,
+            line_total_paise=rate_paise,
+        )
+        session.add(line)
+        delivery = Delivery(
+            organization_id=org_id,
+            purchase_order_id=po.id,
+            vendor_id=vendor.id,
+            delivery_sequence=1,
+            delivery_date=delivery_date,
+            is_final_delivery=True,
+            status="CHALLAN_UPLOADED",
+        )
+        session.add(delivery)
+        session.flush()
+        challan = Challan(
+            organization_id=org_id,
+            delivery_id=delivery.id,
+            challan_reference=f"CH-RPL-{uuid.uuid4().hex[:10]}",
+            invoice_reference=f"INV-RPL-{uuid.uuid4().hex[:10]}",
+            document_storage_key=f"{org_id}/replay/{uuid.uuid4().hex}",
+            document_sha256=(uuid.uuid4().hex + uuid.uuid4().hex),
+            extraction_status="EXTRACTED",
+            uploaded_by=confirmer.user_id,
+        )
+        session.add(challan)
+        session.flush()
+        out: dict[str, Any] = {
+            "po_id": po.id,
+            "po_line_id": line.id,
+            "pack_id": pack.id,
+            "vendor_id": vendor.id,
+            "outlet_id": outlet.id,
+            "delivery_id": delivery.id,
+            "challan_id": challan.id,
+            "gross_cash_paise": po.gross_cash_paise,
+            "economic_cost_paise": po.economic_cost_paise,
+            "unit_rate_paise": line.unit_rate_paise,
+        }
+        if not confirm:
+            return out
+        result = confirm_and_reconcile(
+            session,
+            actor=confirmer,
+            challan_id=challan.id,
+            lines=[
+                ReconcileLineInput(
+                    po_line_id=str(line.id),
+                    received_pack_id=str(pack.id),
+                    pack_count=1.0,
+                    loose_base_qty=0.0,
+                    invoice_unit_rate_paise=rate_paise,
+                    evidence_confidence=0.99,
+                    human_confirmed=True,
+                )
+            ],
+        )
+        anomaly = result.anomalies[0] if result.anomalies else None
+        out["recon_state"] = result.reconciliation.state
+        out["recon_version"] = result.reconciliation.version
+        out["anomaly_status"] = anomaly.assessment.status if anomaly else None
+        out["requires_review"] = anomaly.assessment.requires_review if anomaly else None
+        out["explanation"] = anomaly.assessment.explanation if anomaly else ""
+        out["baseline_version"] = anomaly.assessment.baseline_version if anomaly else None
+        out["evidence_id"] = anomaly.evidence.id if anomaly else None
+        return out
+
+
+def _run_phase1_step(
+    *,
+    step: dict[str, Any],
+    engine: Any,
+    org_id: uuid.UUID,
+    result: NightResult,
+    digest_items: list[Any],
+) -> bool:
+    """Execute a Phase 1 food-cost control step; return True when handled."""
+    kind = step["kind"]
+    fault = step.get("fault")
+    if kind == "settlement_classification":
+        with org_session(engine, str(org_id)) as session:
+            owner = resolve_actor(engine, 1001, organization_id=org_id)
+            accountant = resolve_actor(engine, 1004, organization_id=org_id)
+            created = _replay_create_purchase(
+                engine=engine,
+                org_id=org_id,
+                outlet_name="Lakeview Kitchen",
+                sku_code="ONION",
+                delivery_date=date(2026, 12, 27),
+                rate_paise=4000,
+                confirm=False,
+            )
+            po = session.get(PurchaseOrder, created["po_id"])
+            assert po is not None
+            line = session.get(PurchaseOrderLine, created["po_line_id"])
+            assert line is not None
+            money_before = (
+                po.gross_cash_paise,
+                po.economic_cost_paise,
+                line.unit_rate_paise,
+                line.taxable_value_paise,
+                line.gst_rate_bps,
+                line.itc_status,
+            )
+            defaulted = settlements.ensure_purchase_settlement(
+                session, actor=owner, purchase_order_id=po.id
+            )
+            default_channel = defaulted.settlement_channel
+            default_source = defaulted.classification_source
+            updated = settlements.classify_purchase_settlement(
+                session,
+                actor=accountant,
+                purchase_order_id=po.id,
+                settlement_channel="aggregator_payout_offset",
+                payment_status="unpaid",
+                note="replay payout offset",
+            )
+            denied = True
+            for denied_user in (1002, 1003):
+                denied_actor = resolve_actor(engine, denied_user, organization_id=org_id)
+                try:
+                    settlements.classify_purchase_settlement(
+                        session,
+                        actor=denied_actor,
+                        purchase_order_id=po.id,
+                        settlement_channel="cash",
+                    )
+                except AuthorizationError:
+                    continue
+                denied = False
+            session.refresh(po)
+            session.refresh(line)
+            money_after = (
+                po.gross_cash_paise,
+                po.economic_cost_paise,
+                line.unit_rate_paise,
+                line.taxable_value_paise,
+                line.gst_rate_bps,
+                line.itc_status,
+            )
+            ok = (
+                default_channel == "cash"
+                and default_source == "vendor_default"
+                and updated.settlement_channel == "aggregator_payout_offset"
+                and updated.classification_source == "per_purchase_override"
+                and updated.payment_status == "unpaid"
+                and denied
+                and money_before == money_after
+            )
+            digest_items.append(
+                {
+                    "kind": kind,
+                    "default_channel": default_channel,
+                    "override_channel": updated.settlement_channel,
+                    "payment_status": updated.payment_status,
+                    "denied_roles": denied,
+                    "money_unchanged": money_before == money_after,
+                }
+            )
+        if fault:
+            _record_fault(
+                result,
+                detected=ok,
+                critical=bool(fault.get("critical", False)),
+                desc=str(fault.get("description", kind)),
+            )
+        else:
+            result.clean_observations += 1
+            if not ok:
+                result.errors.append("settlement classification invariants failed")
+                result.false_alarms += 1
+        return True
+
+    if kind == "landed_cost_anomaly":
+        history_dates = [
+            date.fromisoformat(str(d))
+            for d in step.get("history_dates", ["2026-11-10", "2026-11-11", "2026-11-12"])
+        ]
+        spike_date = date.fromisoformat(str(step.get("spike_date", "2026-12-10")))
+        history_rate = int(step.get("history_rate_paise", 4000))
+        spike_rate = int(step.get("spike_rate_paise", 6000))
+        expected_status = str(step.get("expected_status", "price_increase"))
+        sku_code = str(step.get("sku_code", "CHICKEN"))
+        sku_name = str(step.get("sku_name", "Chicken"))
+        history_outcomes = [
+            _replay_create_purchase(
+                engine=engine,
+                org_id=org_id,
+                outlet_name="Lakeview Kitchen",
+                sku_code=sku_code,
+                delivery_date=d,
+                rate_paise=history_rate,
+                confirm=True,
+            )
+            for d in history_dates
+        ]
+        spike = _replay_create_purchase(
+            engine=engine,
+            org_id=org_id,
+            outlet_name="Lakeview Kitchen",
+            sku_code=sku_code,
+            delivery_date=spike_date,
+            rate_paise=spike_rate,
+            confirm=True,
+        )
+        insufficient_ok = all(
+            h["anomaly_status"] == "insufficient_data"
+            and h["requires_review"] is False
+            and "No estimate was invented" in h["explanation"]
+            for h in history_outcomes
+        )
+        anomaly_ok = (
+            spike["anomaly_status"] == expected_status
+            and spike["requires_review"] is True
+            and spike["unit_rate_paise"] == spike_rate
+            and spike["gross_cash_paise"] == spike_rate
+            and spike["baseline_version"] == get_anomaly_config().baseline_version
+        )
+        period_start = date(spike_date.year, spike_date.month, 1)
+        period_end = date(
+            spike_date.year,
+            spike_date.month,
+            calendar.monthrange(spike_date.year, spike_date.month)[1],
+        )
+        with org_session(engine, str(org_id)) as session:
+            accountant = resolve_actor(engine, 1004, organization_id=org_id)
+            store = resolve_actor(engine, 1003, organization_id=org_id)
+            outlet = session.execute(
+                select(Outlet).where(Outlet.name == "Lakeview Kitchen")
+            ).scalar_one()
+            evidence = session.get(LandedCostAnomalyEvidence, spike["evidence_id"])
+            evidence_ok = (
+                evidence is not None
+                and evidence.review_status == "UNREVIEWED"
+                and evidence.baseline_version == get_anomaly_config().baseline_version
+                and evidence.baseline_sample_count == len(history_dates)
+                and evidence.baseline_median_paise == history_rate // 1000
+                and evidence.absolute_change_paise == (spike_rate - history_rate) // 1000
+                and evidence.percentage_change_bps == 5000
+            )
+            audit_ok = False
+            if evidence is not None:
+                audit_ok = (
+                    session.execute(
+                        select(AuditEvent).where(
+                            AuditEvent.entity_type == "landed_cost_anomaly",
+                            AuditEvent.entity_id == evidence.id,
+                            AuditEvent.action == "landed_cost_anomaly_detected",
+                        )
+                    ).scalar_one_or_none()
+                    is not None
+                )
+            drift_payload = exports.export_sku_landed_cost_drift_csv(
+                session,
+                actor=accountant,
+                outlet_id=outlet.id,
+                period_start=period_start,
+                period_end=period_end,
+            )
+            reader = csv.DictReader(io.StringIO(drift_payload.content))
+            headers = list(reader.fieldnames or [])
+            rows = list(reader)
+            onion_rows = [row for row in rows if row["sku_name"] == sku_name]
+            drift_ok = (
+                headers == exports.DRIFT_HEADERS
+                and len(onion_rows) == 1
+                and onion_rows[0]["current_landed_cost_per_unit_paise"] == str(spike_rate // 1000)
+                and onion_rows[0]["previous_landed_cost_per_unit_paise"]
+                == str(history_rate // 1000)
+                and onion_rows[0]["absolute_change_paise"]
+                == str((spike_rate - history_rate) // 1000)
+                and onion_rows[0]["percentage_change"] == "50.00"
+                and onion_rows[0]["anomaly_status"] == expected_status
+                and onion_rows[0]["review_status"] == "UNREVIEWED"
+                and onion_rows[0]["current_observation_count"] == "1"
+                and onion_rows[0]["previous_observation_count"] == str(len(history_dates))
+            )
+            store_denied = False
+            try:
+                landed_cost.review_latest_anomaly(
+                    session, actor=store, outlet=outlet, note="unauthorized replay review"
+                )
+            except AuthorizationError:
+                store_denied = True
+            reviewed = landed_cost.review_latest_anomaly(
+                session, actor=accountant, outlet=outlet, note="replay invoice checked"
+            )
+            review_ok = (
+                store_denied
+                and str(reviewed.id) == str(spike["evidence_id"])
+                and reviewed.review_status == "REVIEWED"
+                and reviewed.review_note == "replay invoice checked"
+            )
+            digest_items.append(
+                {
+                    "kind": kind,
+                    "history_statuses": [h["anomaly_status"] for h in history_outcomes],
+                    "spike_status": spike["anomaly_status"],
+                    "drift_row": {
+                        k: v
+                        for k, v in (onion_rows[0].items() if onion_rows else [])
+                        if k not in {"current_source_refs", "previous_source_refs"}
+                    },
+                    "reviewed": reviewed.review_status,
+                }
+            )
+        ok = insufficient_ok and anomaly_ok and evidence_ok and audit_ok and drift_ok and review_ok
+        if fault:
+            _record_fault(
+                result,
+                detected=ok,
+                critical=bool(fault.get("critical", False)),
+                desc=str(fault.get("description", kind)),
+            )
+        else:
+            result.clean_observations += 1
+            if not ok:
+                result.errors.append("landed cost anomaly/drift invariants failed")
+                result.false_alarms += 1
+        return True
+    return False
 
 
 def _run_tool_step(
@@ -593,6 +985,14 @@ def _run_night(
 
     for step in night.get("steps", []):
         skind = str(step["kind"])
+        if _run_phase1_step(
+            step=step,
+            engine=engine,
+            org_id=org_id,
+            result=result,
+            digest_items=digest_items,
+        ):
+            continue
         if skind in {
             "dish_margin",
             "compare_offers",

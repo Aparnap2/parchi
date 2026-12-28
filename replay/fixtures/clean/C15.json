@@ -23,6 +23,13 @@
       "expected": {
         "status": "matched"
       }
+    },
+    {
+      "kind": "settlement_classification"
+    },
+    {
+      "kind": "landed_cost_anomaly",
+      "expected_status": "price_increase"
     }
   ]
 }

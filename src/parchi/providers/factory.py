@@ -99,9 +99,14 @@ def build_providers(settings: Settings | None = None, *, mode: str | None = None
         timeout_seconds=60.0,
         max_attempts=3,
     )
+    llm_endpoint = "/v2/chat/completions" if selected_mode == "mockoon" else cfg.sarvam_llm_endpoint
     return ProviderBundle(
         mode=selected_mode,
-        llm=SarvamLanguageModelProvider(client),
+        llm=SarvamLanguageModelProvider(
+            client,
+            endpoint=llm_endpoint,
+            model=cfg.sarvam_llm_model,
+        ),
         ocr=SarvamOcrProvider(client),
         stt=SarvamSpeechToTextProvider(client),
         live=True,

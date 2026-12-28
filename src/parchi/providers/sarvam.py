@@ -57,6 +57,10 @@ class IntentPayload(_Strict):
 
 SYSTEM_PROMPT = """You extract restaurant purchase-indent lines from messy kitchen text.
 Return JSON only matching the provided schema. Never compute prices, GST, totals or approvals.
+For each line, put only the item name or kitchen slang (for example "piyaj", "alu") in
+`query`; put any numeric quantity and unit in the separate `quantity` and `unit` fields.
+When the text states a quantity and unit, set `pack_hint` to that same quantity and unit
+(for example "25 kg"); otherwise set `pack_hint` to null.
 If an item or quantity is unclear, omit the quantity rather than guessing."""
 
 INTENT_RESPONSE_SCHEMA: dict[str, Any] = {
@@ -74,7 +78,10 @@ INTENT_RESPONSE_SCHEMA: dict[str, Any] = {
                     "additionalProperties": False,
                     "required": ["query", "raw_text"],
                     "properties": {
-                        "query": {"type": "string"},
+                        "query": {
+                            "type": "string",
+                            "description": "Item name or kitchen slang only, without quantity/unit",
+                        },
                         "quantity": {"type": ["number", "null"]},
                         "unit": {"type": ["string", "null"]},
                         "raw_text": {"type": "string"},
@@ -89,6 +96,31 @@ INTENT_RESPONSE_SCHEMA: dict[str, Any] = {
         },
     },
 }
+
+
+INTENT_SYSTEM_PROMPT = (
+    SYSTEM_PROMPT
+    + "\nRespond with a single JSON object (no markdown/prose) matching this JSON Schema exactly:\n"
+    + json.dumps(INTENT_RESPONSE_SCHEMA["schema"], separators=(",", ":"), sort_keys=True)
+)
+
+
+def _extract_json_object(content: object) -> object:
+    """Parse JSON content from a chat completion, tolerating whitespace/fences."""
+    if not isinstance(content, str):
+        raise ValueError("assistant content is not a string")
+    text = content.strip()
+    if text.startswith("```"):
+        lines = [line for line in text.splitlines() if not line.strip().startswith("```")]
+        text = "\n".join(lines).strip()
+    try:
+        return json.loads(text)
+    except ValueError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start >= 0 and end > start:
+            return json.loads(text[start : end + 1])
+        raise
 
 
 class SarvamHttpClient:
@@ -180,16 +212,18 @@ class SarvamLanguageModelProvider:
         self,
         client: SarvamHttpClient,
         *,
-        endpoint: str = "/v2/chat/completions",
+        endpoint: str = "/v1/chat/completions",
         model: str = "sarvam-105b",
         temperature: float = 0.1,
         max_tokens: int = 4096,
+        reasoning_effort: str | None = None,
     ) -> None:
         self.client = client
         self.endpoint = endpoint
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.reasoning_effort = reasoning_effort
 
     def parse_intent(
         self, *, fixture_key: str, text: str, language: str, revision: bool = False
@@ -202,20 +236,18 @@ class SarvamLanguageModelProvider:
                 "model": self.model,
                 "temperature": self.temperature,
                 "max_tokens": self.max_tokens,
+                "reasoning_effort": self.reasoning_effort,
                 "messages": [
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": INTENT_SYSTEM_PROMPT},
                     {"role": "user", "content": f"Language hint: {language}\n{text}"},
                 ],
-                "response_format": {
-                    "type": "json_schema",
-                    "json_schema": INTENT_RESPONSE_SCHEMA,
-                },
+                "response_format": {"type": "json_object"},
             },
         )
         latency_ms = int((time.monotonic() - start) * 1000)
         try:
             content = payload["choices"][0]["message"]["content"]
-            parsed = IntentPayload.model_validate(json.loads(content))
+            parsed = IntentPayload.model_validate(_extract_json_object(content))
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise ProviderInvalidOutputError(
                 "Sarvam intent response did not match the JSON schema"

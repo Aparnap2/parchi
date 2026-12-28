@@ -8,6 +8,8 @@ Credentials and environment-specific values come from environment variables
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import lru_cache
@@ -16,6 +18,8 @@ from typing import Any, cast
 
 import yaml
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from parchi.domain.landed_cost_anomaly import AnomalyThresholds
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -51,6 +55,8 @@ class Settings(BaseSettings):
 
     sarvam_api_key: str = ""
     sarvam_base_url: str = "https://api.sarvam.ai"
+    sarvam_llm_endpoint: str = "/v1/chat/completions"
+    sarvam_llm_model: str = "sarvam-105b"
     provider_mode: str = "recorded"
     mockoon_base_url: str = "http://localhost:3100"
     sarvam_llm_input_paise_per_1k_tokens: int = 0
@@ -317,6 +323,82 @@ class RolesRegistry:
 @lru_cache(maxsize=4)
 def get_roles_registry(configs_dir: str | None = None) -> RolesRegistry:
     return RolesRegistry(load_yaml_config("roles.yaml", Path(configs_dir) if configs_dir else None))
+
+
+# --------------------------------------------------------------------------
+# Landed-cost anomaly thresholds
+# --------------------------------------------------------------------------
+
+
+def _thresholds_from_mapping(
+    raw: dict[str, Any], base: AnomalyThresholds | None = None
+) -> AnomalyThresholds:
+    default = base or AnomalyThresholds()
+    absolute_raw = raw.get("absolute_threshold_paise", default.absolute_threshold_paise)
+    absolute = int(absolute_raw) if absolute_raw is not None else None
+    thresholds = AnomalyThresholds(
+        percentage_threshold_bps=int(
+            raw.get("percentage_threshold_bps", default.percentage_threshold_bps)
+        ),
+        minimum_observations=int(raw.get("minimum_observations", default.minimum_observations)),
+        baseline_window=int(raw.get("baseline_window", default.baseline_window)),
+        max_baseline_age_days=int(raw.get("max_baseline_age_days", default.max_baseline_age_days)),
+        suspicious_low_fraction_bps=int(
+            raw.get("suspicious_low_fraction_bps", default.suspicious_low_fraction_bps)
+        ),
+        absolute_threshold_paise=absolute,
+    )
+    if thresholds.percentage_threshold_bps < 0:
+        raise ValueError("percentage_threshold_bps must be non-negative")
+    if thresholds.minimum_observations < 1:
+        raise ValueError("minimum_observations must be at least 1")
+    if thresholds.baseline_window < 1:
+        raise ValueError("baseline_window must be at least 1")
+    if thresholds.max_baseline_age_days < 0:
+        raise ValueError("max_baseline_age_days must be non-negative")
+    if thresholds.suspicious_low_fraction_bps < 0:
+        raise ValueError("suspicious_low_fraction_bps must be non-negative")
+    if absolute is not None and absolute < 0:
+        raise ValueError("absolute_threshold_paise must be non-negative")
+    return thresholds
+
+
+@dataclass(frozen=True)
+class AnomalyConfig:
+    version: int
+    default: AnomalyThresholds
+    sku_overrides: dict[str, AnomalyThresholds]
+    baseline_version: str
+
+    def thresholds_for(self, sku_code: str) -> AnomalyThresholds:
+        return self.sku_overrides.get(sku_code.upper(), self.default)
+
+
+@lru_cache(maxsize=4)
+def get_anomaly_config(configs_dir: str | None = None) -> AnomalyConfig:
+    data = load_yaml_config("landed_cost_anomaly.yaml", Path(configs_dir) if configs_dir else None)
+    version = int(data.get("version", 1))
+    default = _thresholds_from_mapping(cast(dict[str, Any], data.get("thresholds") or {}))
+    overrides_raw = cast(dict[str, dict[str, Any]], data.get("sku_overrides") or {})
+    overrides: dict[str, AnomalyThresholds] = {}
+    for sku_code, raw in overrides_raw.items():
+        overrides[str(sku_code).upper()] = _thresholds_from_mapping(raw or {}, default)
+    canonical_payload = json.dumps(
+        {
+            "version": version,
+            "thresholds": default.__dict__,
+            "sku_overrides": {k: v.__dict__ for k, v in sorted(overrides.items())},
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    digest = hashlib.sha256(canonical_payload).hexdigest()[:12]
+    return AnomalyConfig(
+        version=version,
+        default=default,
+        sku_overrides=overrides,
+        baseline_version=f"landed-cost-baseline-v{version}-{digest}",
+    )
 
 
 # --------------------------------------------------------------------------
