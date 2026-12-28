@@ -1,7 +1,7 @@
 {
   "benchmark_version": "1.1",
-  "generated_at_utc": "2026-12-26T06:32:33.986701+00:00",
-  "commit_sha": "d42baa8",
+  "generated_at_utc": "2026-12-28T05:26:38.484625+00:00",
+  "commit_sha": "f3eeae5",
   "python_version": "3.12.11",
   "mode": "live_postgres_recorded_providers",
   "suite": "nights_25",
@@ -9,17 +9,17 @@
   "total_nights": 25,
   "clean_nights": 15,
   "exception_nights": 10,
-  "total_injected_exceptions": 40,
-  "detected_exceptions": 40,
-  "true_positives": 40,
+  "total_injected_exceptions": 43,
+  "detected_exceptions": 43,
+  "true_positives": 43,
   "false_positives": 0,
   "false_negatives": 0,
   "exception_recall": 1.0,
   "precision": 1.0,
-  "critical_injected": 28,
-  "critical_detected": 28,
+  "critical_injected": 31,
+  "critical_detected": 31,
   "critical_recall": 1.0,
-  "clean_observations": 24,
+  "clean_observations": 26,
   "false_alarms": 0,
   "false_alarm_rate": 0.0,
   "denominators": {
@@ -87,11 +87,11 @@
     },
     "E07": {
       "scenario": "Invoice price and GST mismatch",
-      "injected": 4,
-      "detected": 4,
+      "injected": 5,
+      "detected": 5,
       "false_negatives": 0,
-      "critical_injected": 0,
-      "critical_detected": 0,
+      "critical_injected": 1,
+      "critical_detected": 1,
       "passed": true
     },
     "E08": {
@@ -114,11 +114,11 @@
     },
     "E10": {
       "scenario": "Unknown ITC + pack mismatch conservative provisional costing",
-      "injected": 4,
-      "detected": 4,
+      "injected": 6,
+      "detected": 6,
       "false_negatives": 0,
-      "critical_injected": 2,
-      "critical_detected": 2,
+      "critical_injected": 4,
+      "critical_detected": 4,
       "passed": true
     }
   },
@@ -163,7 +163,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "ebef5f79cd5ab72c"
+      "digest": "4625e058a720bbf1"
     },
     {
       "night_id": "C03",
@@ -195,7 +195,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "e42bd2f5f15fbb5d"
+      "digest": "6f967a163a0e5f9c"
     },
     {
       "night_id": "C05",
@@ -211,7 +211,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "640fd8d256438a88"
+      "digest": "e9d372574ca6c6fc"
     },
     {
       "night_id": "C06",
@@ -227,7 +227,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "b991cce8e750b143"
+      "digest": "9b22b819e4475222"
     },
     {
       "night_id": "C07",
@@ -291,7 +291,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "7459ffd54b652a37"
+      "digest": "1d585e24998d78bc"
     },
     {
       "night_id": "C11",
@@ -323,7 +323,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "786a1b2677e049f5"
+      "digest": "85370d04f579df86"
     },
     {
       "night_id": "C13",
@@ -339,7 +339,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "3fa08570af6380ed"
+      "digest": "6d1ccc5f1e2cb172"
     },
     {
       "night_id": "C14",
@@ -355,14 +355,14 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "c1b5f20fa077ad5b"
+      "digest": "a60de125a7e5ccb7"
     },
     {
       "night_id": "C15",
       "kind": "clean",
       "scenario": "Legitimate rounding produces zero false dispute",
       "passed": true,
-      "clean_observations": 1,
+      "clean_observations": 3,
       "false_alarms": 0,
       "injected_exceptions": 0,
       "detected_exceptions": 0,
@@ -371,7 +371,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "561abe2259dfa835"
+      "digest": "f8ef6156f86e6236"
     },
     {
       "night_id": "E01",
@@ -476,14 +476,14 @@
       "passed": true,
       "clean_observations": 0,
       "false_alarms": 0,
-      "injected_exceptions": 4,
-      "detected_exceptions": 4,
-      "critical_injected": 0,
-      "critical_detected": 0,
+      "injected_exceptions": 5,
+      "detected_exceptions": 5,
+      "critical_injected": 1,
+      "critical_detected": 1,
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "f9507be00573050c"
+      "digest": "0e84b9bed95827fd"
     },
     {
       "night_id": "E08",
@@ -515,7 +515,7 @@
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "7c5e7919505fd7db"
+      "digest": "cbffe58f9429841f"
     },
     {
       "night_id": "E10",
@@ -524,14 +524,14 @@
       "passed": true,
       "clean_observations": 0,
       "false_alarms": 0,
-      "injected_exceptions": 4,
-      "detected_exceptions": 4,
-      "critical_injected": 2,
-      "critical_detected": 2,
+      "injected_exceptions": 6,
+      "detected_exceptions": 6,
+      "critical_injected": 4,
+      "critical_detected": 4,
       "unauthorized_actions": 0,
       "cross_tenant_violations": 0,
       "errors": [],
-      "digest": "f14961c45341de59"
+      "digest": "0251b3c658b03771"
     }
   ]
 }
