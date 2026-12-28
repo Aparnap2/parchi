@@ -22,7 +22,7 @@ Settlement is stored separately from purchase value in `purchase_settlements` (o
 - A newly confirmed purchase receives a default classification row evaluated inside reconciliation, but can be classified before confirmation too.
 - A per-purchase override wins over the vendor default and is audited (`purchase_settlement_classified`).
 - `aggregator_payout_offset` records the **settlement channel only** — it is never interpreted as a commission rate or expense.
-- Purchase order totals, line rate, taxable value, GST rate, ITC status, and payment status are not mutated by classification.
+- Purchase order totals, line rate, taxable value, GST rate, and ITC status are not mutated by classification. Settlement `payment_status` is updated independently of channel and purchase valuation.
 - Permissions: `classify_purchase_settlement` (owner, accountant).
 
 Telegram:
@@ -65,7 +65,7 @@ Thresholds are versioned in `configs/landed_cost_anomaly.yaml` (`version: 1`):
 
 - Default: 25% (`2500` bps), minimum 3 observations, trailing window 12, max age 90 days, suspicious-low below 20%, optional absolute threshold `null`.
 - SKU overrides: `PANEER` (20%, 1000 paise absolute), `GHEE` (15%, 2000 paise absolute).
-- `baseline_version` is a deterministic digest (`landed-cost-baseline-v1-<12 hex>`) over the thresholds, overrides, and version; stored on every observation/evidence row.
+- `baseline_version` is a deterministic digest (`landed-cost-baseline-v1-<12 hex>`) over the thresholds, overrides, and version; stored on every anomaly evidence row (each evidence row references its observation).
 
 Telegram review workflow:
 

@@ -44,9 +44,9 @@ All inline buttons use single-use, hashed, version-bound opaque callback tokens 
 flowchart LR
     U["Chef / Helper / Owner / Accountant"] <-->|Telegram updates & buttons| WH["FastAPI /telegram/webhook"]
     WH --> OR["bot/orchestrator.py (idempotent)"]
-    OR --> SV["services/* (auth, callbacks, challans, exports)"]
+    OR --> SV["services/* (auth, callbacks, intake, procurement, approvals,\nchallans, settlements, landed-cost, exports, outbox)"]
     SV --> TM["tools/* (5 strict Pydantic contracts)"]
-    TM --> DM["domain/* (paise, Decimal, GST/ITC, state machine)"]
+    TM --> DM["domain/* (paise, Decimal units, GST/ITC,\nsettlement, landed-cost anomaly, PO state)"]
     SV --> PR["Providers: Recorded / Sarvam / Mockoon"]
     SV --> PG["PostgreSQL 16 (34 tables, FORCE RLS, parchi_app)"]
     SV --> AU["audit_events (append-only trigger)"]

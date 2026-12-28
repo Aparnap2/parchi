@@ -55,9 +55,8 @@ def effective_settlement_summary(session: Session, po: PurchaseOrder) -> tuple[s
         )
     vendor = session.get(Vendor, po.vendor_id)
     vendor_default = vendor.default_settlement_channel if vendor is not None else None
-    if vendor_default and vendor_default != "unknown":
-        return vendor_default, "vendor_default", DEFAULT_PAYMENT_STATUS, ""
-    return "unknown", "default_unknown", DEFAULT_PAYMENT_STATUS, ""
+    channel, source = resolve_settlement_classification(vendor_default_channel=vendor_default)
+    return channel, source, DEFAULT_PAYMENT_STATUS, ""
 
 
 def ensure_purchase_settlement(

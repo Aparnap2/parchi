@@ -8,7 +8,7 @@ Thank you for helping keep `parchi` deterministic, secure, and useful for indepe
 3. Keep commits atomic using Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`). Never commit on red.
 4. Do not add dashboards, React frontends, WhatsApp integrations, `wa.me` links, or automatic ordering/sending/disputes.
 5. Update schemas/contracts with `uv run python scripts/export_openapi.py` when changing API or tool models.
-6. Run `make verify` (must exit `0`) before opening a PR.
+6. Run `make verify` (must exit `0`) before opening a PR. Real Sarvam LLM checks are optional via `make test-live-llm` (requires `PARCHI_LIVE_LLM=1` and `SARVAM_API_KEY`).
 
 ## Pull Request Checklist
 - `make verify` passes locally against real PostgreSQL 16.

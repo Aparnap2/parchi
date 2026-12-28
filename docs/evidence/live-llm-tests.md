@@ -1,7 +1,7 @@
 # Opt-in Live Sarvam LLM Test Evidence
 
 - **Date:** 2026-12-28
-- **Mode:** Live Sarvam API (`PROVIDER_MODE=live` provider bundle; `PARCHI_LIVE_LLM=1`)
+- **Mode:** Live provider bundle built via `build_providers(settings, mode="live")`; opt-in via `PARCHI_LIVE_LLM=1`.
 - **Endpoint used:** `POST /v1/chat/completions` with `model=sarvam-105b`, `reasoning_effort=null`, `response_format={"type":"json_object"}`, and the JSON schema embedded in the system prompt.
 - **Bounded calls:** 2 real LLM requests in this test run (1 direct intent extraction + 1 Telegram indent workflow with recorded OCR/STT fixtures). No live Vision OCR or live speech-to-text calls were made.
 - **Not part of default gates:** `make verify` runs offline with recorded providers and does not require `SARVAM_API_KEY`. The CI `live-llm` job runs only when the secret is configured and skips cleanly otherwise.

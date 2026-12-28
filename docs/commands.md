@@ -12,7 +12,7 @@ All commands require an allowlisted numeric Telegram user ID, active organizatio
 | `/correct <item> <qty> <unit>` | `confirm_challan_line` | Manually confirm/correct an unconfirmed challan line |
 | `/status` | active membership | Show outlet-scoped pending indent/PO/reconciliation state |
 | `/morning_challan` | `upload_challan` | Prompt for/upload the morning delivery challan |
-| `/settlement` | `classify_purchase_settlement` | Show effective settlement/payment classification for the latest outlet PO |
+| `/settlement` (show) | active membership | Show effective settlement/payment classification for the latest outlet PO |
 | `/settlement <channel> [payment_status] [note]` | `classify_purchase_settlement` | Override settlement channel (and optionally payment status/note); never changes value/GST/ITC |
 | `/anomalies` | `review_landed_cost_anomaly` | List unreviewed landed-cost anomalies for the current outlet |
 | `/review_anomaly [id_prefix] <note>` | `review_landed_cost_anomaly` | Acknowledge an anomaly as reviewed with a required note |

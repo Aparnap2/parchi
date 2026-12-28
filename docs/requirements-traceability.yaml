@@ -146,5 +146,6 @@ requirements:
       - .github/workflows/ci.yml
     tests:
       - tests/contracts/test_sarvam_adapters.py
+      - tests/live/test_sarvam_live.py
       - tests/unit/test_ci_workflow.py
     severity: high

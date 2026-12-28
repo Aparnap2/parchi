@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from parchi.domain.settlement import (
@@ -98,3 +100,28 @@ def test_resolution_validates_both_sources(bad: str) -> None:
         resolve_settlement_classification(vendor_default_channel=bad)
     with pytest.raises(ValidationError):
         resolve_settlement_classification(vendor_default_channel="cash", per_purchase_channel=bad)
+
+
+def test_effective_settlement_summary_matches_resolver_for_unknown_vendor_default() -> None:
+    from types import SimpleNamespace
+
+    from parchi.services import settlements
+
+    class _NoRow:
+        def scalar_one_or_none(self) -> None:
+            return None
+
+    class _FakeSession:
+        def execute(self, *_args: Any, **_kwargs: Any) -> _NoRow:
+            return _NoRow()
+
+        def get(self, _model: Any, _identifier: Any) -> Any:
+            return SimpleNamespace(default_settlement_channel="unknown")
+
+    po = SimpleNamespace(id="po", organization_id="org", vendor_id="vendor")
+    fake_session: Any = _FakeSession()
+    channel, source, payment_status, note = settlements.effective_settlement_summary(
+        fake_session,
+        po,
+    )
+    assert (channel, source, payment_status, note) == ("unknown", "vendor_default", "unknown", "")

@@ -32,8 +32,9 @@ Semantics:
 - Missing observations are empty cells; a genuine zero is `0`.
 - `absolute_change_paise` / `percentage_change` are only populated when both months have comparable values; missing side => empty.
 - `percentage_change` has two decimals, e.g. `50.00` or `-12.50`.
-- `anomaly_status` and `review_status` come from the latest persisted anomaly evidence in the business month for that context (`NONE` / empty when no evidence exists).
-- `current_source_refs` / `previous_source_refs` are `|`-joined stable source references.
+- `anomaly_status` and `review_status` come from the latest persisted anomaly evidence in the business month for that context; when no evidence row exists they are `insufficient_data` and `NOT_REQUIRED`.
+- `current_source_refs` / `previous_source_refs` are `;`-joined stable source references (matching the generated example).
 - `baseline_version` is the persisted versioned config digest.
+- The filename is derived from the period start month; rows include each business month overlapping the requested period.
 
 See a synthetic example at [docs/examples/sku_landed_cost_drift_2026_12.csv](examples/sku_landed_cost_drift_2026_12.csv).
